@@ -1,0 +1,2 @@
+<% if (item.photo) { %><img class="cover" src="/photos/<%= item.photo %>" alt="" loading="lazy">
+<% } else { %><span class="cover cover-made <%= coverClass(item.book_id || item.id) %>" aria-hidden="true"><b><%= item.title %></b><i><%= item.author %></i></span><% } %>

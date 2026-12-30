@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<div class="wrap narrow section"><h1>Admin</h1>
+<dl class="facts"><% for (const [k, v] of Object.entries(stats)) { %><div><dt><%= k %></dt><dd><%= v %></dd></div><% } %></dl>
+<h2>Open reports</h2>
+<% if (!reports.length) { %><p>Nothing to look at.</p><% } %>
+<ul class="rows"><% for (const r of reports) { %><li class="row"><div class="row-main">
+  <p><strong><%= r.reported %></strong> (<%= r.reported_email %>)<%= r.is_banned ? ', already banned' : '' %>, reported by <%= r.reporter %> on <%= formatDay(r.created_at) %></p>
+  <% if (r.title) { %><p>Book: <% if (r.status === 'removed') { %><%= r.title %> (removed)<% } else { %><a href="/books/<%= r.book_id %>"><%= r.title %></a><% } %></p><% } %>
+  <p class="pre"><%= r.reason %></p>
+  <form class="row-actions" method="post" action="/admin/reports/<%= r.id %>">
+    <button class="link" name="action" value="dismiss">Dismiss</button>
+    <% if (r.title && r.status !== 'removed') { %><button class="link danger" name="action" value="remove-book">Remove this book</button><% } %>
+    <% if (!r.reported_admin) { %><button class="link danger" name="action" value="ban">Ban <%= r.reported %></button><% } %></form>
+</div></li><% } %></ul></div>
+<%- include('partials/foot') %>

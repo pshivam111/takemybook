@@ -1,0 +1,6 @@
+<%- include('partials/head') %>
+<div class="wrap slim section"><h1>Choose a new password</h1>
+<% if (error) { %><p class="note bad" role="alert"><%= error %></p><% } %>
+<form method="post" action="/reset/<%= token %>"><p class="field"><label for="password">New password <span>at least 8 characters</span></label><input id="password" name="password" type="password" minlength="8" maxlength="200" autocomplete="new-password" required></p>
+<button class="button">Save password</button></form></div>
+<%- include('partials/foot') %>

@@ -1,0 +1,10 @@
+<ul class="grid">
+<% for (const book of books) { %>
+  <li><a class="card" href="/books/<%= book.id %>">
+    <%- include('cover', { item: book }) %>
+    <span class="card-title"><%= book.title %></span>
+    <% if (book.author) { %><span class="card-by"><%= book.author %></span><% } %>
+    <span class="card-foot"><span class="price<%= book.price ? '' : ' free' %>"><%= rupees(book.price) %></span><span class="card-city"><%= book.city %></span></span>
+  </a></li>
+<% } %>
+</ul>

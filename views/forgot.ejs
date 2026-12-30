@@ -1,0 +1,7 @@
+<%- include('partials/head') %>
+<div class="wrap slim section"><h1>Forgot password</h1>
+<% if (!mailOn) { %><p class="note">Password reset by email is not switched on yet. Please contact the person who runs this site.</p>
+<% } else if (sent) { %><p class="note good">If that email has an account, a link to choose a new password is on its way. Check the spam folder too.</p>
+<% } else { %><form method="post" action="/forgot"><p class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></p>
+<button class="button">Email me a link</button></form><% } %></div>
+<%- include('partials/foot') %>

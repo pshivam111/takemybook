@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title ? `${title} | TakeMyBook` : 'TakeMyBook: give, sell and find used books' %></title>
+<% const about = locals.description || 'List the old books you no longer need. Find one you do. Talk directly and agree on the rest.'; %>
+<meta name="description" content="<%= about %>">
+<meta property="og:site_name" content="TakeMyBook">
+<meta property="og:title" content="<%= title || 'Give, sell and find used books' %>">
+<meta property="og:description" content="<%= about %>">
+<% if (locals.shareImage) { %><meta property="og:image" content="<%= baseUrl + shareImage %>"><% } %>
+<meta name="theme-color" content="#ffc91f">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body<% if (locals.bodyClass) { %> class="<%= bodyClass %>"<% } %>>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="/">TakeMyBook</a>
+    <nav aria-label="Main">
+      <a href="/books">Find</a>
+      <% if (user) { %>
+      <a href="/my-books">My books</a>
+      <a href="/chats">Chats<% if (unread) { %> <span class="count"><%= unread %><span class="hidden"> unread</span></span><% } %></a>
+      <a href="/account">Account</a>
+      <% } else { %>
+      <a href="/login">Log in</a>
+      <% } %>
+      <a class="nav-give" href="/books/new">Give a book</a>
+    </nav>
+  </div>
+</header>
+<main id="main">

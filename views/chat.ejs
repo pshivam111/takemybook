@@ -1,0 +1,44 @@
+<%- include('partials/head', { bodyClass: 'chat-page' }) %>
+<div class="wrap narrow chat">
+<div class="chat-book">
+  <%- include('partials/cover', { item: { ...chat, author: '' } }) %>
+  <div class="row-main"><h1><%= chat.otherName %></h1>
+    <p class="muted"><% if (chat.status === 'removed') { %><%= chat.title %> (taken down)<% } else { %><a href="/books/<%= chat.book_id %>"><%= chat.title %></a>, <%= rupees(chat.price) %>, <%= chat.city %><% } %></p>
+    <% if (chat.iAmOwner && chat.status !== 'removed') { %>
+    <form class="row-actions" method="post" action="/chats/<%= chat.id %>/book">
+      <% const forThem = chat.reserved_chat_id === chat.id; %>
+      <% if (chat.status === 'available' || (chat.status === 'reserved' && !forThem)) { %><button class="link" name="status" value="reserved">Keep it for <%= chat.otherName %></button><% } %>
+      <% if (chat.status !== 'given') { %><button class="link" name="status" value="given">Mark as given</button><% } %>
+      <% if (chat.status !== 'available') { %><button class="link" name="status" value="available">Make available again</button><% } %>
+    </form>
+    <% } else if (chat.status === 'reserved') { %><p class="tag"><%= chat.reserved_chat_id === chat.id ? 'Kept for you' : 'Kept for someone else' %></p>
+    <% } else if (chat.status === 'given') { %><p class="tag">Already given</p><% } %>
+  </div>
+  <details class="menu"><summary aria-label="Block or report">⋯</summary><div>
+    <form method="post" action="/chats/<%= chat.id %>/block"<% if (!iBlocked) { %> data-confirm="Block <%= chat.otherName %>? You will not be able to message each other."<% } %>>
+      <% if (iBlocked) { %><input type="hidden" name="undo" value="1"><% } %><button class="link"><%= iBlocked ? 'Unblock' : 'Block' %> <%= chat.otherName %></button></form>
+    <form method="post" action="/chats/<%= chat.id %>/report"><p class="field"><label for="reason">Report <%= chat.otherName %></label><textarea id="reason" name="reason" rows="2" maxlength="500" required placeholder="What happened?"></textarea></p><button class="button plain">Send report</button></form>
+  </div></details>
+</div>
+<% if (reported) { %><p class="note good">Thank you. We will look into it.</p><% } %>
+<ol class="messages" data-chat="<%= chat.id %>" aria-live="polite">
+<% for (const m of messages) { %>
+  <li class="msg <%= m.kind === 'status' ? 'status' : m.mine ? 'mine' : 'theirs' %>" data-id="<%= m.id %>"><% if (m.offer) { %><strong class="offer"><%= m.offer === 'Free' ? 'Can I have it free?' : `Offer: ${m.offer}` %></strong><% } %><% if (m.body) { %><span class="pre"><%= m.body %></span><% } %><time><%= m.time %></time></li>
+<% } %>
+</ol>
+<% if (blocked) { %><p class="note">You can no longer message each other.</p><% } else { %>
+<div class="composer">
+  <p class="note bad" data-send-error role="alert" hidden></p>
+  <form method="post" action="/chats/<%= chat.id %>/messages" data-send>
+    <label class="hidden" for="body">Message</label>
+    <textarea id="body" name="body" rows="1" maxlength="2000" placeholder="Message" required></textarea>
+    <button class="button">Send</button>
+  </form>
+  <% if (chat.status !== 'given' && chat.status !== 'removed') { %>
+  <details class="offer-box"><summary>Offer a price</summary>
+    <form method="post" action="/chats/<%= chat.id %>/messages" data-send><input type="hidden" name="kind" value="offer">
+      <label for="amount">₹</label><input id="amount" name="amount" inputmode="numeric" maxlength="7" required placeholder="Amount"><button class="button plain">Send offer</button></form></details>
+  <% } %>
+</div><% } %>
+</div>
+</main></body></html>

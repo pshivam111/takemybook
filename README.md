@@ -1,1 +1,47 @@
-# takemybook
+# TakeMyBook
+
+The website for takemybook.in. People list old books (free or with a price), others search for them, ask for one, and the two agree on price and delivery in chat. There is no payment system.
+
+## Run it on your computer
+
+Needs Node.js 20.12 or newer.
+
+```bash
+npm install
+```
+
+```bash
+npm start
+```
+
+Open http://localhost:3000. To see it with made-up books first, run `npm run demo-data` before adding anything. `npm test` runs the tests.
+
+## Put it on takemybook.in
+
+The site is one Node.js program. Its database (SQLite) and photos are files in one folder, `DATA_DIR`, so it needs a host that offers a **persistent disk**. Hosts for static pages only, such as GitHub Pages, will not work.
+
+1. Create a service from this repository on a host that builds a `Dockerfile` and offers a disk (Railway, Render, Fly.io, or any VPS).
+2. Attach a disk mounted at `/data`. **Without it, every book and account is lost at each restart.**
+3. Set the settings below, then point the domain at the host from your domain seller's DNS page. Turn on HTTPS.
+4. Sign up on the live site, then make yourself admin by running this in the host's shell: `npm run make-admin -- you@example.com`. The `/admin` page shows reports, and lets you remove a book or ban a person.
+
+Run only one copy of the program at a time, since the database is a file.
+
+| Setting | Value |
+| --- | --- |
+| `BASE_URL` | `https://takemybook.in` |
+| `TRUST_PROXY` | `1` behind a host's proxy, Nginx or Caddy; `0` when there is none |
+| `DATA_DIR` | `/data` (already set in the Dockerfile) |
+| `PORT` | Usually set by the host; otherwise 3000 |
+| `SMTP_URL` | Your mail account, e.g. `smtps://user:password@smtp.example.com:465` |
+| `MAIL_FROM` | `TakeMyBook <hello@takemybook.in>` |
+
+Without `SMTP_URL` the site works, but "Forgot password" and new-message emails are off. Keep passwords in the host's settings, never in this repository.
+
+**Backups:** copy the whole `DATA_DIR` folder regularly, with the program stopped, or use the host's disk snapshots.
+
+## Where things are
+
+- `src/books.js`: listing and search. `src/chats.js`: requests and chat. `src/auth.js`: accounts. `src/admin.js`: reports.
+- `src/constants.js`: categories, languages and limits.
+- `views/`: pages. `public/`: styles and browser script.

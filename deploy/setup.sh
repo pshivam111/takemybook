@@ -113,7 +113,7 @@ EOF
 # Shortcuts for running the site. Use with sudo.
 case "\$1" in
   update) exec bash $APP/deploy/setup.sh ;;
-  restart) exec systemctl restart takemybook ;;
+  restart) exec systemctl restart takemybook caddy ;;
   logs) exec journalctl -u takemybook -u caddy -n 100 --no-pager ;;
   admin) cd $APP && exec runuser -u takemybook -- env DATA_DIR=$DATA $NODE/bin/node scripts/make-admin.js "\$2" ;;
   *) echo "Usage: sudo takemybook update | restart | logs | admin you@example.com" ;;

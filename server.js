@@ -12,7 +12,7 @@ const app = createApp({
   mailFrom: process.env.MAIL_FROM,
 });
 
-const server = app.listen(port, (err) => {
+const server = app.listen(port, process.env.HOST || undefined, (err) => {
   if (err) throw err;
   console.log(`TakeMyBook is running on port ${port}`);
 });

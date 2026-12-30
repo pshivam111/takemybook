@@ -18,6 +18,8 @@ Open http://localhost:3000. To see it with made-up books first, run `npm run dem
 
 ## Put it on takemybook.in
 
+**On AWS:** follow [deploy/AWS.md](deploy/AWS.md). One script sets up the server. The rest of this section is for other hosts.
+
 The site is one Node.js program. Its database (SQLite) and photos are files in one folder, `DATA_DIR`, so it needs a host that offers a **persistent disk**. Hosts for static pages only, such as GitHub Pages, will not work.
 
 1. Create a service from this repository on a host that builds a `Dockerfile` and offers a disk (Railway, Render, Fly.io, or any VPS).
@@ -33,6 +35,7 @@ Run only one copy of the program at a time, since the database is a file.
 | `TRUST_PROXY` | `1` behind a host's proxy, Nginx or Caddy; `0` when there is none |
 | `DATA_DIR` | `/data` (already set in the Dockerfile) |
 | `PORT` | Usually set by the host; otherwise 3000 |
+| `HOST` | Leave empty, unless only this machine should reach the program: `127.0.0.1` |
 | `SMTP_URL` | Your mail account, e.g. `smtps://user:password@smtp.example.com:465` |
 | `MAIL_FROM` | `TakeMyBook <hello@takemybook.in>` |
 
@@ -44,4 +47,5 @@ Without `SMTP_URL` the site works, but "Forgot password" and new-message emails 
 
 - `src/books.js`: listing and search. `src/chats.js`: requests and chat. `src/auth.js`: accounts. `src/admin.js`: reports.
 - `src/constants.js`: categories, languages and limits.
+- `deploy/`: the AWS guide and server setup script.
 - `views/`: pages. `public/`: styles and browser script.

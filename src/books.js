@@ -102,7 +102,11 @@ export function bookRoutes(app, ctx) {
 
   app.get('/', (req, res) => {
     const books = db.prepare(`${CARD} WHERE b.status = 'available' AND u.is_banned = 0 ORDER BY b.id DESC LIMIT 12`).all();
-    res.render('home', { title: null, books });
+    const open = "FROM books b JOIN users u ON u.id = b.user_id WHERE b.status = 'available' AND u.is_banned = 0";
+    const counts = db.prepare(`
+      SELECT COALESCE(SUM(b.price = 0 AND b.exchange != 'only'), 0) AS free, COALESCE(SUM(b.exchange != 'no'), 0) AS exchange ${open}`).get();
+    const categories = db.prepare(`SELECT b.category, COUNT(*) AS n ${open} GROUP BY b.category ORDER BY n DESC, b.category`).all();
+    res.render('home', { title: null, books, counts, categories });
   });
 
   app.get('/books', (req, res) => {

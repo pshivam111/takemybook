@@ -1,16 +1,33 @@
 <%- include('partials/head') %>
 <section class="hero">
   <div class="wrap hero-in">
-    <h1>Done reading?<br>Pass it on.</h1>
-    <p>Your old book is the one somebody is looking for. Give it free, name a price, or exchange it for a book you want. Settle the rest in chat.</p>
-    <form class="search" action="/books" role="search">
-      <label class="hidden" for="q">Book, author or subject</label>
-      <input id="q" name="q" type="search" placeholder="Book, author or subject" maxlength="100">
-      <button>Search</button>
-    </form>
-    <p class="hero-alt">Have books to pass on? <a href="/books/new">Give a book</a> or <a href="/books?exchange=1">see books open to exchange</a></p>
+    <div class="hero-text">
+      <h1>Done reading?<br>Pass it on.</h1>
+      <p>Give it free, sell it, or exchange it.</p>
+      <form class="search" action="/books" role="search">
+        <label class="hidden" for="q">Book, author or subject</label>
+        <input id="q" name="q" type="search" placeholder="Book, author or subject" maxlength="100">
+        <button>Search</button>
+      </form>
+    </div>
+    <%# The newest books as spines. Decoration for screen readers: the same books are listed below. %>
+    <div class="shelf" aria-hidden="true">
+      <% const spines = [...books.slice(0, 5), null, ...books.slice(5, 8)]; %>
+      <% for (let i = 0; i < 9; i++) { const book = spines[i]; %>
+        <% if (book) { %><a class="spine spine-<%= i % 5 %> <%= coverClass(book.id) %>" href="/books/<%= book.id %>" tabindex="-1"><span><%= book.title %></span></a>
+        <% } else if (book === null) { %><a class="spine spine-slot" href="/books/new" tabindex="-1"><span>Your book</span></a>
+        <% } else { %><span class="spine spine-blank spine-<%= i % 5 %> <%= coverClass(i + 1) %>"></span><% } %>
+      <% } %>
+    </div>
   </div>
 </section>
+<% if (books.length) { %>
+<nav class="wrap topics" aria-label="Browse books">
+  <a href="/books?free=1">Free <b><%= counts.free %></b></a>
+  <a href="/books?exchange=1">For exchange <b><%= counts.exchange %></b></a>
+  <% for (const c of categories) { %><a href="/books?category=<%= encodeURIComponent(c.category) %>"><%= c.category %> <b><%= c.n %></b></a><% } %>
+</nav>
+<% } %>
 <section class="wrap section">
 <% if (books.length) { %>
   <div class="section-head"><h2>Just added</h2><a href="/books">See all books</a></div>
@@ -18,17 +35,21 @@
 <% } else { %>
   <div class="empty">
     <h2>The shelf is empty. Yours can be the first book.</h2>
-    <p>It takes about a minute: the name, its condition, and whether it is free, has a price or is for exchange.</p>
     <a class="button" href="/books/new">Give a book</a>
   </div>
 <% } %>
 </section>
-<section class="wrap section how">
-  <div><h2>If you have a book</h2>
-    <p>List it with a photo, your city and a price, or mark it free. Say if you can send it by courier. People who want it will write to you, and you choose who gets it.</p></div>
-  <div><h2>If you want to exchange</h2>
-    <p>Mark your book for exchange and say what you would like to read. Offer it for a book you find, or look through the other person’s shelf and pick one. When you both agree, the two books are kept for each other. <a href="/books?exchange=1">See books open to exchange</a></p></div>
-  <div><h2>If you want a book</h2>
-    <p>Search by name, subject or city. Ask for it at the listed price, offer your own, or ask if you can have it free. Then decide together how it reaches you.</p></div>
+<section class="ways">
+  <div class="wrap ways-in">
+    <div><h2>Give or sell</h2>
+      <p>List it in a minute. You choose who gets it.</p>
+      <a href="/books/new">Give a book</a></div>
+    <div><h2>Exchange</h2>
+      <p>Swap one of your books for one of theirs.</p>
+      <a href="/books?exchange=1">See books for exchange</a></div>
+    <div><h2>Find</h2>
+      <p>Ask for a book and settle the rest in chat.</p>
+      <a href="/books">Find a book</a></div>
+  </div>
 </section>
 <%- include('partials/foot') %>

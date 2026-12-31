@@ -114,6 +114,7 @@ summary { cursor: pointer; }
 .row-main { flex: 1; min-width: 0; } .row-main > span { display: block; } .row-main p { margin: 0 0 4px; }
 .row-title { font-weight: 600; overflow-wrap: anywhere; } .row-last, a.row .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .row.unread .row-last { font-weight: 600; }
 .row-time { color: var(--soft); font-size: .9rem; white-space: nowrap; } a.row:hover .row-title { text-decoration: underline; }
+.people-head { margin-top: 40px; } .email { overflow-wrap: anywhere; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 4px 20px; } .row-actions > *, .row-actions .link { padding-block: 4px; } .row-actions form { padding: 0; }
 
 .chat-page { height: 100dvh; overflow: hidden; } .chat-page main { min-height: 0; } .chat { height: 100%; display: flex; flex-direction: column; }

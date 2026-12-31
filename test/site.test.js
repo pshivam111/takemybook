@@ -186,10 +186,14 @@ test('reports reach the admin, who can remove a book and ban a person', async ()
   assert.equal((await admin.go(`/books/${id}/report`, { form: { reason: 'Spam listing' } })).status, 302);
   const page = await admin.go('/admin');
   assert.match(page.text, /Spam listing/);
+  assert.ok(page.text.includes(bad.email), 'the admin can see who has joined');
+  assert.match(page.text, /1 book listed, 0 books asked for/);
   const report = page.text.match(/\/admin\/reports\/(\d+)/)[0];
   assert.equal((await bad.go(report, { form: { action: 'dismiss' } })).status, 404);
   await admin.go(report, { form: { action: 'ban' } });
   assert.equal((await bad.go('/my-books')).status, 302);
+  assert.match((await admin.go('/admin')).text, /Spammer<\/strong>[^]*?Banned/);
+  assert.equal((await bad.go('/admin')).status, 404, 'nobody else can');
   assert.equal((await admin.go(`/books/${id}`)).status, 404);
   assert.equal((await bad.go('/login', { form: { email: bad.email, password: 'long enough' } })).status, 400);
 });

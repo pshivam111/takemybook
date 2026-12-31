@@ -1,5 +1,7 @@
 import { removeBook } from './books.js';
 
+const PEOPLE_SHOWN = 500;
+
 export function adminRoutes(app, ctx) {
   const { db } = ctx;
   // To everyone else the admin pages simply do not exist.
@@ -10,9 +12,14 @@ export function adminRoutes(app, ctx) {
       SELECT r.*, a.name AS reporter, z.name AS reported, z.email AS reported_email, z.is_banned, z.is_admin AS reported_admin, b.title, b.status
       FROM reports r JOIN users a ON a.id = r.reporter_id JOIN users z ON z.id = r.reported_id LEFT JOIN books b ON b.id = r.book_id
       WHERE r.resolved = 0 ORDER BY r.id DESC LIMIT 200`).all();
+    const people = db.prepare(`
+      SELECT u.name, u.city, u.email, u.created_at, u.is_admin, u.is_banned,
+        (SELECT COUNT(*) FROM books b WHERE b.user_id = u.id AND b.status != 'removed') AS books,
+        (SELECT COUNT(*) FROM chats c WHERE c.taker_id = u.id) AS requests
+      FROM users u ORDER BY u.id DESC LIMIT ?`).all(PEOPLE_SHOWN);
     const count = (sql) => db.prepare(sql).pluck().get();
     res.render('admin', {
-      title: 'Admin', reports,
+      title: 'Admin', reports, people,
       stats: {
         People: count('SELECT COUNT(*) FROM users'),
         'Books available': count("SELECT COUNT(*) FROM books WHERE status = 'available'"),

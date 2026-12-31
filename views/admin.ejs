@@ -11,5 +11,12 @@
     <button class="link" name="action" value="dismiss">Dismiss</button>
     <% if (r.title && r.status !== 'removed') { %><button class="link danger" name="action" value="remove-book">Remove this book</button><% } %>
     <% if (!r.reported_admin) { %><button class="link danger" name="action" value="ban">Ban <%= r.reported %></button><% } %></form>
+</div></li><% } %></ul>
+<h2 class="people-head">People</h2>
+<p class="muted"><%= people.length < stats.People ? `The newest ${people.length} of ${stats.People}.` : 'Newest first.' %> Emails are private: use them only to run the site.</p>
+<ul class="rows"><% for (const p of people) { %><li class="row"><div class="row-main">
+  <p><strong><%= p.name %></strong>, <%= p.city %><% if (p.is_admin) { %> <span class="tag">Admin</span><% } %><% if (p.is_banned) { %> <span class="tag">Banned</span><% } %></p>
+  <p class="email"><%= p.email %></p>
+  <p class="muted">Joined <%= formatDay(p.created_at) %>. <%= p.books === 1 ? '1 book' : `${p.books} books` %> listed, <%= p.requests === 1 ? '1 book' : `${p.requests} books` %> asked for.</p>
 </div></li><% } %></ul></div>
 <%- include('partials/foot') %>

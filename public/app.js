@@ -30,20 +30,66 @@ for (const box of document.querySelectorAll('[data-show-when], [data-hide-when]'
   update();
 }
 
-for (const input of document.querySelectorAll('[data-preview]')) {
-  const box = input.parentElement.querySelector('[data-preview-box]');
-  input.addEventListener('change', () => {
-    const max = Number(input.dataset.preview);
-    input.setCustomValidity(input.files.length > max ? `Choose at most ${max} photos.` : '');
-    input.reportValidity();
-    for (const img of box.children) URL.revokeObjectURL(img.src);
-    box.replaceChildren(...[...input.files].slice(0, max).map((file) => {
+// Photos are collected from the camera and the gallery into one list, which the form then sends.
+// Without JavaScript the plain file box stays and still works.
+const photoInput = document.querySelector('[data-photos]');
+if (photoInput) {
+  const field = photoInput.closest('.field');
+  const camera = field.querySelector('[data-camera]');
+  const note = field.querySelector('[data-photo-note]');
+  const thumbs = field.querySelector('[data-photo-list]');
+  const maxMb = Number(photoInput.dataset.maxMb);
+  let photos = [];
+
+  const show = () => {
+    const chosen = new DataTransfer();
+    for (const file of photos) chosen.items.add(file);
+    photoInput.files = chosen.files;
+    for (const img of thumbs.querySelectorAll('img')) URL.revokeObjectURL(img.src);
+    thumbs.replaceChildren(...photos.map((file, i) => {
+      const box = document.createElement('div');
       const img = new Image();
       img.src = URL.createObjectURL(file);
-      img.alt = '';
-      return img;
+      img.alt = `New photo ${i + 1}`;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'link';
+      remove.textContent = 'Remove';
+      remove.setAttribute('aria-label', `Remove new photo ${i + 1}`);
+      remove.addEventListener('click', () => {
+        photos = photos.filter((other) => other !== file);
+        note.hidden = true;
+        show();
+      });
+      box.append(img, remove);
+      return box;
     }));
+  };
+
+  const add = (files) => {
+    const kept = document.querySelectorAll('[name=remove_photo]:not(:checked)').length;
+    const room = Math.max(0, Number(photoInput.dataset.photos) - kept - photos.length);
+    const small = files.filter((file) => file.size <= maxMb * 1024 * 1024);
+    const problems = [];
+    if (small.length < files.length) problems.push(`Photos larger than ${maxMb} MB were left out.`);
+    if (small.length > room) problems.push(`A book can have ${photoInput.dataset.photos} photos, so the extra ones were left out.`);
+    note.textContent = problems.join(' ');
+    note.hidden = !problems.length;
+    photos.push(...small.slice(0, room));
+    show();
+  };
+
+  photoInput.addEventListener('change', () => add([...photoInput.files]));
+  camera.addEventListener('change', () => {
+    const files = [...camera.files];
+    camera.value = ''; // so the camera can be used again
+    add(files);
   });
+  field.querySelector('[data-pick=camera]').addEventListener('click', () => camera.click());
+  field.querySelector('[data-pick=files]').addEventListener('click', () => photoInput.click());
+  photoInput.classList.add('hidden');
+  photoInput.tabIndex = -1;
+  field.querySelector('[data-photo-buttons]').hidden = false;
 }
 
 const list = document.querySelector('[data-chat]');

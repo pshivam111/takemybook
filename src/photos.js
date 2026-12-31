@@ -3,11 +3,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import multer from 'multer';
 import sharp from 'sharp';
-import { MAX_PHOTOS } from './constants.js';
+import { MAX_PHOTO_MB, MAX_PHOTOS } from './constants.js';
 
 export const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { files: MAX_PHOTOS, fileSize: 12 * 1024 * 1024, fields: 40, fieldSize: 64 * 1024 },
+  limits: { files: MAX_PHOTOS, fileSize: MAX_PHOTO_MB * 1024 * 1024, fields: 40, fieldSize: 64 * 1024 },
 }).array('photos', MAX_PHOTOS);
 
 export class BadPhoto extends Error {}

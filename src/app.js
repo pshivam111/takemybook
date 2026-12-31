@@ -1,3 +1,5 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -33,7 +35,12 @@ export function createApp({
   app.set('view engine', 'ejs');
   app.set('views', path.join(root, 'views'));
   if (process.env.NODE_ENV === 'production') app.enable('view cache');
-  Object.assign(app.locals, constants, format, { db, baseUrl: ctx.baseUrl });
+  // Changes whenever the styles or script change, so phones never pair a new page with an old script.
+  const assetVersion = crypto.createHash('sha256')
+    .update(fs.readFileSync(path.join(root, 'public/app.js')))
+    .update(fs.readFileSync(path.join(root, 'public/style.css')))
+    .digest('hex').slice(0, 10);
+  Object.assign(app.locals, constants, format, { db, baseUrl: ctx.baseUrl, assetVersion });
 
   app.use(helmet({
     contentSecurityPolicy: {
@@ -121,7 +128,7 @@ export function createApp({
     let text = 'Something went wrong on our side. Please try again in a minute.';
     if (err instanceof multer.MulterError) {
       status = 413;
-      text = `Please add at most ${constants.MAX_PHOTOS} photos, each smaller than 12 MB.`;
+      text = `Please add at most ${constants.MAX_PHOTOS} photos, each smaller than ${constants.MAX_PHOTO_MB} MB.`;
     } else if (status >= 500) console.error(err);
     else text = 'That request could not be understood. Please go back and try again.';
     res.status(status).render('message', { title: 'That did not work', text });

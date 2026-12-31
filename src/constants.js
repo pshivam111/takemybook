@@ -37,4 +37,5 @@ export const COURIER_COST = {
 
 export const MAX_PRICE = 100000;
 export const MAX_PHOTOS = 4;
+export const MAX_PHOTO_MB = 12;
 export const PAGE_SIZE = 24;

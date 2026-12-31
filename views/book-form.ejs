@@ -9,8 +9,14 @@
   <div class="field"><label for="photos">Photos <span>optional, up to <%= MAX_PHOTOS %></span></label>
     <% if (photos.length) { %><div class="thumbs"><% for (const photo of photos) { %>
       <label class="tick"><img src="/photos/<%= photo.file %>" alt=""><span><input type="checkbox" name="remove_photo" value="<%= photo.id %>"> Remove</span></label><% } %></div><% } %>
-    <input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple data-preview="<%= MAX_PHOTOS %>">
-    <div class="thumbs" data-preview-box></div>
+    <input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple data-photos="<%= MAX_PHOTOS %>" data-max-mb="<%= MAX_PHOTO_MB %>">
+    <div class="photo-buttons" data-photo-buttons hidden>
+      <button class="button plain camera" type="button" data-pick="camera">Take a photo</button>
+      <button class="button plain" type="button" data-pick="files">Choose photos</button>
+      <input class="hidden" type="file" accept="image/*" capture="environment" data-camera tabindex="-1" aria-label="Take a photo">
+    </div>
+    <p class="note bad" data-photo-note role="alert" hidden></p>
+    <div class="thumbs" data-photo-list></div>
     <p class="hint">A photo of the front cover helps the most.</p></div>
 
   <div class="pair">

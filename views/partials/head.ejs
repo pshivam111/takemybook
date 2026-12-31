@@ -12,8 +12,8 @@
 <% if (locals.shareImage) { %><meta property="og:image" content="<%= baseUrl + shareImage %>"><% } %>
 <meta name="theme-color" content="#ffc91f">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/style.css">
-<script src="/static/app.js" defer></script>
+<link rel="stylesheet" href="/static/style.css?v=<%= assetVersion %>">
+<script src="/static/app.js?v=<%= assetVersion %>" defer></script>
 </head>
 <body<% if (locals.bodyClass) { %> class="<%= bodyClass %>"<% } %>>
 <a class="skip" href="#main">Skip to content</a>

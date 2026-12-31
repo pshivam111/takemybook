@@ -1,6 +1,6 @@
 # TakeMyBook
 
-The website for takemybook.in. People list old books (free or with a price), others search for them, ask for one, and the two agree on price and delivery in chat. There is no payment system.
+The website for takemybook.in. People list old books (free, with a price, or to exchange for another book), others search for them, ask for one, and the two agree on price and delivery in chat. There is no payment system.
 
 ## Run it on your computer
 
@@ -45,7 +45,7 @@ Without `SMTP_URL` the site works, but "Forgot password" and new-message emails 
 
 ## Where things are
 
-- `src/books.js`: listing and search. `src/chats.js`: requests and chat. `src/auth.js`: accounts. `src/admin.js`: reports.
+- `src/books.js`: listing and search. `src/chats.js`: requests and chat. `src/swaps.js`: exchanges. `src/auth.js`: accounts. `src/admin.js`: reports.
 - `src/constants.js`: categories, languages and limits.
 - `deploy/`: the AWS guide and server setup script.
 - `views/`: pages. `public/`: styles and browser script.

@@ -18,12 +18,12 @@ window.addEventListener('pageshow', () => {
 
 // Fields that only matter for some answers, such as the price of a book that isn't free.
 for (const box of document.querySelectorAll('[data-show-when], [data-hide-when]')) {
-  const [name, value] = (box.dataset.showWhen || box.dataset.hideWhen).split('=');
+  const [name, values] = (box.dataset.showWhen || box.dataset.hideWhen).split('=');
   const form = box.closest('form');
   const update = () => {
-    const match = form.elements[name].value === value;
+    const match = values.split('|').includes(form.elements[name].value);
     box.hidden = box.dataset.showWhen ? !match : match;
-    if (box.dataset.showWhen) box.querySelector('input').required = match;
+    if ('needed' in box.dataset) box.querySelector('input, select').required = match;
   };
   form.addEventListener('change', update);
   window.addEventListener('pageshow', update);
@@ -113,7 +113,28 @@ if (list) {
       li.append(el);
     };
     if (m.offer) part('strong', 'offer', m.offer === 'Free' ? 'Can I have it free?' : `Offer: ${m.offer}`);
+    if (m.swap) {
+      part('strong', 'offer', m.swap.link ? '' : m.swap.title);
+      if (m.swap.link) {
+        const a = document.createElement('a');
+        a.href = m.swap.link;
+        a.textContent = m.swap.title;
+        li.lastElementChild.append(a);
+      }
+      part('span', 'pre', `in exchange for ${m.swap.wanted}`);
+    }
     if (m.body) part('span', 'pre', m.body);
+    if (m.swap?.canAgree) {
+      const form = document.createElement('form');
+      form.method = 'post';
+      form.action = `/chats/${list.dataset.chat}/swap`;
+      const id = document.createElement('input');
+      Object.assign(id, { type: 'hidden', name: 'message', value: m.id });
+      const agree = document.createElement('button');
+      Object.assign(agree, { className: 'button', name: 'action', value: 'agree', textContent: 'Agree to exchange' });
+      form.append(id, agree);
+      li.append(form);
+    }
     part('time', '', m.time);
     list.append(li);
   };
@@ -125,6 +146,9 @@ if (list) {
       const { messages } = await res.json();
       const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
       for (const m of messages) if (m.id > last) { add(m); last = m.id; }
+      // The book's state changed: show the new buttons, unless something is being typed.
+      const typing = [...document.querySelectorAll('textarea, input:not([type=hidden])')].some((el) => el.value);
+      if (messages.some((m) => m.kind === 'status') && !typing) window.location.reload();
       if (messages.length && (atEnd || messages.some((m) => m.mine))) toEnd();
     } catch { /* offline: the next round tries again */ }
   };

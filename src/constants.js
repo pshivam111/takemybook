@@ -35,6 +35,13 @@ export const COURIER_COST = {
   taker: 'The person taking it pays',
 };
 
+export const PRICE_TYPES = {
+  free: 'Free, just take it',
+  price: 'I want a price for it',
+  exchange: 'I want to exchange it for another book',
+  either: 'A price or an exchange, either is fine',
+};
+
 export const MAX_PRICE = 100000;
 export const MAX_PHOTOS = 4;
 export const MAX_PHOTO_MB = 12;

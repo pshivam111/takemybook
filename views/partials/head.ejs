@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><%= title ? `${title} | TakeMyBook` : 'TakeMyBook: give, sell and find used books' %></title>
-<% const about = locals.description || 'List the old books you no longer need. Find one you do. Talk directly and agree on the rest.'; %>
+<title><%= title ? `${title} | TakeMyBook` : 'TakeMyBook: give, sell and exchange used books' %></title>
+<% const about = locals.description || 'Give away, sell or exchange the old books you no longer need, and find one you do. Talk directly and agree on the rest.'; %>
 <meta name="description" content="<%= about %>">
 <meta property="og:site_name" content="TakeMyBook">
-<meta property="og:title" content="<%= title || 'Give, sell and find used books' %>">
+<meta property="og:title" content="<%= title || 'Give, sell and exchange used books' %>">
 <meta property="og:description" content="<%= about %>">
 <% if (locals.shareImage) { %><meta property="og:image" content="<%= baseUrl + shareImage %>"><% } %>
 <meta name="theme-color" content="#ffc91f">

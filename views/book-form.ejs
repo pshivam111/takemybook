@@ -3,6 +3,7 @@
 <h1><%= book ? 'Edit book' : 'Give a book' %></h1>
 <% if (error) { %><p class="note bad" role="alert"><%= error %><% if (!book) { %> If you had added photos, choose them again.<% } %></p><% } %>
 <form method="post" action="<%= book ? `/books/${book.id}/edit` : '/books' %>" enctype="multipart/form-data" data-once>
+  <% if (swapFor) { %><input type="hidden" name="swap_for" value="<%= swapFor.id %>"><p class="note">List the book you want to offer for “<%= swapFor.title %>”. You can send the offer right after this.</p><% } %>
   <p class="field"><label for="title">Name of the book</label><input id="title" name="title" value="<%= form.title %>" maxlength="150" required></p>
   <p class="field"><label for="author">Author or publisher <span>optional</span></label><input id="author" name="author" value="<%= form.author %>" maxlength="100"></p>
 
@@ -28,11 +29,11 @@
   <p class="field"><label for="condition">Condition</label><select id="condition" name="condition" required><option value="">Choose</option>
     <% for (const [key, label] of Object.entries(CONDITIONS)) { %><option value="<%= key %>"<%= key === form.condition ? ' selected' : '' %>><%= label %></option><% } %></select></p>
 
-  <fieldset class="choices"><legend>Price</legend>
-    <label><input type="radio" name="price_type" value="free"<%= priceType === 'free' ? ' checked' : '' %>> <span>Free, just take it</span></label>
-    <label><input type="radio" name="price_type" value="price"<%= priceType === 'price' ? ' checked' : '' %>> <span>I want a price for it</span></label>
+  <fieldset class="choices"><legend>What would you like for it?</legend>
+    <% for (const [key, label] of Object.entries(PRICE_TYPES)) { %><label><input type="radio" name="price_type" value="<%= key %>"<%= key === priceType ? ' checked' : '' %>> <span><%= label %></span></label><% } %>
   </fieldset>
-  <p class="field" data-show-when="price_type=price"><label for="price">Price in ₹</label><input id="price" name="price" inputmode="numeric" maxlength="7" value="<%= form.price || '' %>"></p>
+  <p class="field" data-show-when="price_type=price|either" data-needed><label for="price">Price in ₹</label><input id="price" name="price" inputmode="numeric" maxlength="7" value="<%= form.price || '' %>"></p>
+  <p class="field" data-show-when="price_type=exchange|either"><label for="wants">Books you would like in exchange <span>optional</span></label><input id="wants" name="wants" value="<%= form.wants %>" maxlength="200" placeholder="A title, an author or a subject"></p>
 
   <p class="field"><label for="city">City or town where the book is</label><input id="city" name="city" value="<%= form.city %>" maxlength="60" required></p>
   <fieldset class="choices"><legend>How can you hand it over?</legend>

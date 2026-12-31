@@ -4,7 +4,7 @@
     <%- include('cover', { item: book }) %>
     <span class="card-title"><%= book.title %></span>
     <% if (book.author) { %><span class="card-by"><%= book.author %></span><% } %>
-    <span class="card-foot"><span class="price<%= book.price ? '' : ' free' %>"><%= rupees(book.price) %></span><span class="card-city"><%= book.city %></span></span>
+    <span class="card-foot"><span class="price<%= isFree(book) ? ' free' : '' %>"><%= priceLabel(book) %></span><span class="card-city"><%= book.city %></span></span>
   </a></li>
 <% } %>
 </ul>

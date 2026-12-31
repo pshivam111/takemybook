@@ -1,10 +1,12 @@
 import {
-  CATEGORIES, CONDITIONS, COURIER_COST, HANDOVERS, LANGUAGES, MAX_PHOTOS, MAX_PRICE, PAGE_SIZE,
+  CATEGORIES, CONDITIONS, COURIER_COST, HANDOVERS, LANGUAGES, MAX_PHOTOS, MAX_PRICE, PAGE_SIZE, PRICE_TYPES,
 } from './constants.js';
 import { needLogin } from './auth.js';
 import { amount, block, limiter, line } from './forms.js';
 import { BadPhoto, deletePhotos, savePhotos, upload } from './photos.js';
+import { priceTypeOf } from './format.js';
 import { isBlocked } from './chats.js';
+import { booksToOffer, endSwap } from './swaps.js';
 
 const CARD = `
   SELECT b.*, u.name AS owner_name,
@@ -14,7 +16,8 @@ const CARD = `
 const pick = (value, allowed) => (allowed.includes(value) ? value : '');
 const likeWord = (word) => `%${word.replace(/[\\%_]/g, '\\$&')}%`;
 
-export function searchBooks(db, query) {
+// With an owner, searches only that person's shelf.
+export function searchBooks(db, query, owner = null) {
   const filters = {
     q: line(query.q, 100),
     city: line(query.city, 60),
@@ -22,10 +25,12 @@ export function searchBooks(db, query) {
     language: pick(query.language, LANGUAGES),
     free: query.free === '1' ? '1' : '',
     courier: query.courier === '1' ? '1' : '',
+    exchange: query.exchange === '1' ? '1' : '',
     sort: pick(query.sort, ['price']),
   };
   const where = ["b.status = 'available'", 'u.is_banned = 0'];
   const args = [];
+  if (owner) { where.push('b.user_id = ?'); args.push(owner); }
   for (const word of filters.q.split(' ').filter(Boolean).slice(0, 8)) {
     where.push("(b.title || ' ' || b.author || ' ' || b.category || ' ' || b.language || ' ' || b.isbn) LIKE ? ESCAPE '\\'");
     // ISBNs are stored without dashes, so match them typed either way.
@@ -34,26 +39,29 @@ export function searchBooks(db, query) {
   if (filters.city) { where.push("b.city LIKE ? ESCAPE '\\'"); args.push(likeWord(filters.city)); }
   if (filters.category) { where.push('b.category = ?'); args.push(filters.category); }
   if (filters.language) { where.push('b.language = ?'); args.push(filters.language); }
-  if (filters.free) where.push('b.price = 0');
+  if (filters.free) where.push("b.price = 0 AND b.exchange != 'only'");
+  if (filters.exchange) where.push("b.exchange != 'no'");
   if (filters.courier) where.push("b.handover IN ('both', 'courier')");
 
   const clause = `WHERE ${where.join(' AND ')}`;
   const total = db.prepare(`SELECT COUNT(*) FROM books b JOIN users u ON u.id = b.user_id ${clause}`).pluck().get(...args);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(pages, Math.max(1, Number.parseInt(query.page, 10) || 1));
-  const order = filters.sort === 'price' ? 'b.price, b.id DESC' : 'b.id DESC';
+  const order = filters.sort === 'price' ? "b.exchange = 'only', b.price, b.id DESC" : 'b.id DESC';
   const books = db.prepare(`${CARD} ${clause} ORDER BY ${order} LIMIT ? OFFSET ?`)
     .all(...args, PAGE_SIZE, (page - 1) * PAGE_SIZE);
   const pageUrl = (n) => {
     const params = new URLSearchParams(Object.entries(filters).filter(([, v]) => v));
     if (n > 1) params.set('page', n);
-    return `/books?${params}`;
+    return `${owner ? `/people/${owner}` : '/books'}?${params}`;
   };
   return { books, total, page, pages, filters, pageUrl };
 }
 
 function readBookForm(body) {
-  const free = body.price_type !== 'price';
+  const priceType = pick(body.price_type, Object.keys(PRICE_TYPES)) || 'free';
+  const priced = priceType === 'price' || priceType === 'either';
+  const exchange = { exchange: 'only', either: 'also' }[priceType] || 'no';
   const form = {
     title: line(body.title, 150),
     author: line(body.author, 100),
@@ -61,7 +69,9 @@ function readBookForm(body) {
     category: pick(body.category, CATEGORIES),
     language: pick(body.language, LANGUAGES),
     condition: pick(body.condition, Object.keys(CONDITIONS)),
-    price: free ? 0 : amount(body.price, MAX_PRICE),
+    price: priced ? amount(body.price, MAX_PRICE) : 0,
+    exchange,
+    wants: exchange === 'no' ? '' : line(body.wants, 200),
     handover: pick(body.handover, Object.keys(HANDOVERS)),
     courier_cost: pick(body.courier_cost, Object.keys(COURIER_COST)) || 'discuss',
     description: block(body.description, 2000),
@@ -72,10 +82,10 @@ function readBookForm(body) {
   else if (!form.category) error = 'Please choose a category.';
   else if (!form.language) error = 'Please choose the language.';
   else if (!form.condition) error = 'Please choose the condition of the book.';
-  else if (!free && !form.price) error = `Enter a price between ₹1 and ₹${MAX_PRICE.toLocaleString('en-IN')}, or choose Free.`;
+  else if (priced && !form.price) error = `Enter a price between ₹1 and ₹${MAX_PRICE.toLocaleString('en-IN')}, or choose another option.`;
   else if (!form.handover) error = 'Please choose how you can hand over the book.';
   else if (!form.city) error = 'Please enter the city or town where the book is.';
-  return { form, error, priceType: free ? 'free' : 'price' };
+  return { form, error, priceType };
 }
 
 export function bookRoutes(app, ctx) {
@@ -100,31 +110,45 @@ export function bookRoutes(app, ctx) {
     res.render('browse', { title: result.filters.q ? `“${result.filters.q}”` : 'Find a book', ...result });
   });
 
-  const renderForm = (res, status, { book, form, priceType, photos = [], error = null }) =>
-    res.status(status).render('book-form', { title: book ? 'Edit book' : 'Give a book', book, form, priceType, photos, error });
+  // The book someone wants to get by exchange, when they come here to list one they can offer for it.
+  const wantedBook = (id, user) => (id && db.prepare(`
+    SELECT b.id, b.title FROM books b JOIN users u ON u.id = b.user_id
+    WHERE b.id = ? AND b.user_id != ? AND b.exchange != 'no' AND b.status IN ('available', 'reserved') AND u.is_banned = 0`)
+    .get(String(id), user.id)) || null;
 
-  app.get('/books/new', needLogin, (req, res) =>
-    renderForm(res, 200, { book: null, priceType: 'free', form: { city: req.user.city, handover: 'both', courier_cost: 'discuss' } }));
+  const renderForm = (res, status, { book, form, priceType, photos = [], error = null, swapFor = null }) =>
+    res.status(status).render('book-form', {
+      title: book ? 'Edit book' : 'Give a book', book, form, priceType, photos, error, swapFor,
+    });
+
+  app.get('/books/new', needLogin, (req, res) => {
+    const swapFor = wantedBook(req.query.swap_for, req.user);
+    renderForm(res, 200, {
+      book: null, swapFor, priceType: swapFor ? 'exchange' : 'free',
+      form: { city: req.user.city, handover: 'both', courier_cost: 'discuss' },
+    });
+  });
 
   app.post('/books', needLogin, listing, upload, async (req, res) => {
     const { form, error, priceType } = readBookForm(req.body);
-    if (error) return renderForm(res, 400, { book: null, form, priceType, error });
+    const swapFor = wantedBook(req.body.swap_for, req.user);
+    if (error) return renderForm(res, 400, { book: null, form, priceType, error, swapFor });
     let files;
     try {
       files = await savePhotos(photoDir, req.files);
     } catch (err) {
       if (!(err instanceof BadPhoto)) throw err;
-      return renderForm(res, 400, { book: null, form, priceType, error: err.message });
+      return renderForm(res, 400, { book: null, form, priceType, error: err.message, swapFor });
     }
     const id = db.transaction(() => {
       const bookId = db.prepare(`
-        INSERT INTO books (user_id, title, author, isbn, category, language, condition, price, handover, courier_cost, description, city, created_at)
-        VALUES (@user_id, @title, @author, @isbn, @category, @language, @condition, @price, @handover, @courier_cost, @description, @city, @created_at)`)
+        INSERT INTO books (user_id, title, author, isbn, category, language, condition, price, exchange, wants, handover, courier_cost, description, city, created_at)
+        VALUES (@user_id, @title, @author, @isbn, @category, @language, @condition, @price, @exchange, @wants, @handover, @courier_cost, @description, @city, @created_at)`)
         .run({ ...form, user_id: req.user.id, created_at: Date.now() }).lastInsertRowid;
       for (const file of files) db.prepare('INSERT INTO photos (book_id, file) VALUES (?, ?)').run(bookId, file);
       return bookId;
     })();
-    res.redirect(`/books/${id}?new=1`);
+    res.redirect(swapFor ? `/books/${swapFor.id}?offer=${id}#ask` : `/books/${id}?new=1`);
   });
 
   app.get('/books/:id', (req, res, next) => {
@@ -139,8 +163,23 @@ export function bookRoutes(app, ctx) {
       title: book.title, book, mine, chat, more, photos: photosOf(book.id), justAdded: mine && req.query.new === '1',
       requests: mine ? db.prepare('SELECT COUNT(*) FROM chats WHERE book_id = ?').pluck().get(book.id) : 0,
       blocked: Boolean(req.user && !mine && isBlocked(db, req.user.id, book.user_id)),
-      reported: req.query.reported === '1', error: null,
+      reported: req.query.reported === '1',
+      myBooks: req.user && !mine ? booksToOffer(db, req.user.id) : [], offer: Number(req.query.offer) || 0,
     });
+  });
+
+  // Someone's shelf. People with nothing listed are only shown to those they are chatting with.
+  app.get('/people/:id', (req, res, next) => {
+    const person = db.prepare('SELECT id, name, city, created_at FROM users WHERE id = ? AND is_banned = 0').get(req.params.id);
+    if (!person) return next();
+    const result = searchBooks(db, { q: req.query.q, page: req.query.page }, person.id);
+    const me = req.user?.id;
+    const known = result.total || me === person.id
+      || db.prepare("SELECT 1 FROM books WHERE user_id = ? AND status = 'available' LIMIT 1").get(person.id)
+      || (me && db.prepare('SELECT 1 FROM chats WHERE (owner_id = ? AND taker_id = ?) OR (owner_id = ? AND taker_id = ?)')
+        .get(me, person.id, person.id, me));
+    if (!known) return next();
+    res.render('person', { title: `${person.name}’s books`, person, ...result });
   });
 
   app.get('/my-books', needLogin, (req, res) => {
@@ -153,7 +192,7 @@ export function bookRoutes(app, ctx) {
 
   app.get('/books/:id/edit', needLogin, ownBook, (req, res) =>
     renderForm(res, 200, {
-      book: req.book, form: req.book, priceType: req.book.price ? 'price' : 'free', photos: photosOf(req.book.id),
+      book: req.book, form: req.book, priceType: priceTypeOf(req.book), photos: photosOf(req.book.id),
     }));
 
   app.post('/books/:id/edit', needLogin, listing, ownBook, upload, async (req, res) => {
@@ -177,7 +216,7 @@ export function bookRoutes(app, ctx) {
     db.transaction(() => {
       db.prepare(`
         UPDATE books SET title=@title, author=@author, isbn=@isbn, category=@category, language=@language, condition=@condition,
-          price=@price, handover=@handover, courier_cost=@courier_cost, description=@description, city=@city WHERE id=@id`)
+          price=@price, exchange=@exchange, wants=@wants, handover=@handover, courier_cost=@courier_cost, description=@description, city=@city WHERE id=@id`)
         .run({ ...form, id: book.id });
       for (const photo of removed) db.prepare('DELETE FROM photos WHERE id = ?').run(photo.id);
       for (const file of files) db.prepare('INSERT INTO photos (book_id, file) VALUES (?, ?)').run(book.id, file);
@@ -188,7 +227,12 @@ export function bookRoutes(app, ctx) {
 
   app.post('/books/:id/status', needLogin, ownBook, (req, res) => {
     const status = pick(req.body.status, ['available', 'given']);
-    if (status) db.prepare('UPDATE books SET status = ?, reserved_chat_id = NULL WHERE id = ?').run(status, req.book.id);
+    if (status) {
+      db.transaction(() => {
+        endSwap(db, req.book, req.user.id);
+        db.prepare('UPDATE books SET status = ?, reserved_chat_id = NULL WHERE id = ?').run(status, req.book.id);
+      })();
+    }
     res.redirect('/my-books');
   });
 
@@ -209,7 +253,9 @@ export function bookRoutes(app, ctx) {
 // The row stays so that people can still read their chats about the book.
 export async function removeBook({ db, photoDir }, id) {
   const files = db.prepare('SELECT file FROM photos WHERE book_id = ?').pluck().all(id);
+  const book = db.prepare('SELECT * FROM books WHERE id = ?').get(id);
   db.transaction(() => {
+    if (book) endSwap(db, book, book.user_id);
     db.prepare("UPDATE books SET status = 'removed', reserved_chat_id = NULL WHERE id = ?").run(id);
     db.prepare('DELETE FROM photos WHERE book_id = ?').run(id);
   })();

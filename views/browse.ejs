@@ -16,6 +16,7 @@
     <label>Sort <select name="sort" data-autosubmit><option value="">Newest first</option><option value="price"<%= filters.sort ? ' selected' : '' %>>Lowest price first</option></select></label>
     <label class="tick"><input type="checkbox" name="free" value="1" data-autosubmit<%= filters.free ? ' checked' : '' %>> Free only</label>
     <label class="tick"><input type="checkbox" name="courier" value="1" data-autosubmit<%= filters.courier ? ' checked' : '' %>> Can be couriered</label>
+    <label class="tick"><input type="checkbox" name="exchange" value="1" data-autosubmit<%= filters.exchange ? ' checked' : '' %>> Open to exchange</label>
   </div>
 </form>
 <p class="muted"><%= total === 1 ? '1 book' : `${total.toLocaleString('en-IN')} books` %></p>

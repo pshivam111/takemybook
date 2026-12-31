@@ -235,6 +235,88 @@ test('an account can be changed and deleted', async () => {
   assert.equal((await new Visitor().go(`/books/${id}`)).status, 404);
 });
 
+test('exchange: offer, agree, call off, finish', async () => {
+  const a = await Visitor.join('Anu');
+  const b = await Visitor.join('Bela');
+  const c = await Visitor.join('Chetan');
+  const status = (id) => app.locals.db.prepare('SELECT status FROM books WHERE id = ?').pluck().get(id);
+  const { id: want } = await a.list({ title: 'Wanted book', price_type: 'exchange', wants: 'Any mystery' });
+  const { id: either } = await a.list({ title: 'Either book', price_type: 'either', price: '70' });
+  const { id: plain } = await a.list({ title: 'Plain free book' });
+  assert.equal((await a.list({ price_type: 'either' })).status, 400, 'either needs a price');
+
+  const free = (await b.go('/books?free=1')).text;
+  assert.ok(free.includes(`/books/${plain}"`) && !free.includes(`/books/${want}"`), 'an exchange is not free');
+  const open = (await b.go('/books?exchange=1')).text;
+  assert.ok(open.includes(`/books/${want}"`) && open.includes('₹70 or exchange') && !open.includes(`/books/${plain}"`));
+
+  // Someone with no books is sent to list one, and comes straight back.
+  assert.match((await b.go(`/books/${want}`)).text, new RegExp(`swap_for=${want}`));
+  const listed = await b.list({ title: 'Bela mystery', price_type: 'exchange', swap_for: want });
+  assert.match(listed.to, new RegExp(`^/books/${want}\\?offer=\\d+#ask$`));
+  const mystery = Number(listed.to.match(/offer=(\d+)/)[1]);
+  const { id: second } = await b.list({ title: 'Bela second' });
+  assert.equal((await b.go(`/books/${want}/request`, { form: { want: 'swap', swap_book: plain } })).status, 400, 'only your own books');
+
+  const chat = (await b.go(`/books/${want}/request`, { form: { want: 'swap', swap_book: mystery, body: 'Swap?' } })).to;
+  const lastMessage = () => app.locals.db.prepare('SELECT MAX(id) FROM messages WHERE chat_id = ?').pluck().get(chat.split('/')[2]);
+  const first = lastMessage();
+  assert.match((await a.go('/chats')).text, /Exchange for Bela mystery/);
+  assert.match((await a.go(chat)).text, /Agree to exchange/);
+  assert.doesNotMatch((await b.go(chat)).text, /Agree to exchange/);
+  const agree = (who, message) => who.go(`${chat}/swap`, { form: { action: 'agree', message } });
+  assert.equal((await agree(b, first)).status, 400, 'you cannot agree to your own offer');
+  assert.equal((await agree(c, first)).status, 404);
+
+  // The owner looks through the other shelf and asks for a different book.
+  const shelf = (path) => c.go(path);
+  const bela = (await a.go(chat)).text.match(/\/people\/\d+/)[0];
+  assert.ok((await shelf(`${bela}?q=second`)).text.includes('Bela second'));
+  assert.ok(!(await shelf(`${bela}?q=second`)).text.includes('Bela mystery'));
+  await a.go(`${chat}/messages`, { form: { kind: 'swap', swap_book: second } });
+  assert.equal((await agree(b, lastMessage())).status, 302);
+  assert.deepEqual([status(want), status(second), status(mystery)], ['reserved', 'reserved', 'available']);
+  assert.match((await a.go(chat)).text, /Exchange agreed for[^]*Bela second/);
+  assert.equal((await agree(a, first)).status, 400, 'one exchange at a time');
+
+  // Taking one book back frees the other.
+  await b.go(`/books/${second}/status`, { form: { status: 'available' } });
+  assert.deepEqual([status(want), status(second)], ['available', 'available']);
+  assert.match((await a.go(chat)).text, /called off/);
+  await agree(a, first);
+  await a.go(`${chat}/swap`, { form: { action: 'cancel' } });
+  assert.deepEqual([status(want), status(mystery)], ['available', 'available']);
+
+  // Keeping the book for someone else also frees the other one.
+  await agree(a, first);
+  const other = (await c.go(`/books/${want}/request`, { form: { want: 'offer', amount: '90' } })).to;
+  await a.go(`${other}/book`, { form: { status: 'reserved' } });
+  assert.deepEqual([status(want), status(mystery)], ['reserved', 'available']);
+  assert.equal((await agree(a, first)).status, 400, 'it is kept for someone else now');
+  await a.go(`${other}/book`, { form: { status: 'available' } });
+
+  await agree(a, first);
+  await b.go(`${chat}/swap`, { form: { action: 'done' } });
+  assert.deepEqual([status(want), status(mystery)], ['given', 'given']);
+  assert.match((await b.go(chat)).text, /Exchange done/);
+
+  // Deleting a held book frees the other one too.
+  const again = (await b.go(`/books/${either}/request`, { form: { want: 'swap', swap_book: second } })).to;
+  const id = app.locals.db.prepare('SELECT MAX(id) FROM messages').pluck().get();
+  await a.go(`${again}/swap`, { form: { action: 'agree', message: id } });
+  assert.equal(status(either), 'reserved');
+  await b.go(`/books/${second}/delete`, { form: {} });
+  assert.deepEqual([status(either), status(second)], ['available', 'removed']);
+  assert.equal((await a.go(again)).status, 200);
+});
+
+test('people with nothing listed are not shown to strangers', async () => {
+  const quiet = await Visitor.join('Quiet');
+  const id = app.locals.db.prepare('SELECT id FROM users WHERE email = ?').pluck().get(quiet.email);
+  assert.equal((await new Visitor().go(`/people/${id}`)).status, 404);
+  assert.equal((await quiet.go(`/people/${id}`)).status, 200);
+});
+
 test('forms sent from other sites are refused', async () => {
   const v = await Visitor.join('Careful');
   for (const headers of [{ origin: 'https://evil.example' }, { 'sec-fetch-site': 'cross-site' }, { origin: 'null' }]) {

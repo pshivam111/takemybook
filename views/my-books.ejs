@@ -7,7 +7,7 @@
   <li class="row"><%- include('partials/cover', { item: book }) %>
     <div class="row-main">
       <a class="row-title" href="/books/<%= book.id %>"><%= book.title %></a>
-      <p class="muted"><%= rupees(book.price) %> · <%= { available: 'Available', reserved: 'Kept for someone', given: 'Given' }[book.status] %> · <a href="/chats"><%= book.requests === 1 ? '1 request' : `${book.requests} requests` %></a></p>
+      <p class="muted"><%= priceLabel(book) %> · <%= { available: 'Available', reserved: 'Kept for someone', given: 'Given' }[book.status] %> · <a href="/chats"><%= book.requests === 1 ? '1 request' : `${book.requests} requests` %></a></p>
       <div class="row-actions">
         <a href="/books/<%= book.id %>/edit">Edit<span class="hidden"> <%= book.title %></span></a>
         <form method="post" action="/books/<%= book.id %>/status"><input type="hidden" name="status" value="<%= book.status === 'available' ? 'given' : 'available' %>"><button class="link"><%= book.status === 'available' ? 'Mark as given' : 'Make available' %></button></form>

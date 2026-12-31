@@ -62,7 +62,7 @@ a { color: inherit; text-underline-offset: .18em; } a:hover { text-decoration-th
 .card-title { font-weight: 600; line-height: 1.3; margin-top: 10px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .card:hover .card-title { text-decoration: underline; }
 .card-by { color: var(--soft); font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: auto; padding-top: 4px; }
+.card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; margin-top: auto; padding-top: 4px; }
 .card-city { color: var(--soft); font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .price { font-weight: 600; font-size: 1.15rem; white-space: nowrap; } .price.free { color: var(--red); }
 
@@ -127,6 +127,7 @@ summary { cursor: pointer; }
 .msg.status { align-self: center; background: none; text-align: center; color: var(--soft); max-width: 100%; }
 .msg .pre { display: block; } .msg .offer { display: block; font-size: 1.3rem; } .msg time { display: block; font-size: .8rem; color: var(--soft); } .msg.mine time { text-align: right; color: #5d5327; }
 .composer { padding: 10px 0 14px; } .composer .note { margin: 0 0 8px; padding: 8px 14px; } .composer form { display: flex; gap: 8px; align-items: center; } .composer textarea { resize: none; field-sizing: content; min-height: 46px; max-height: 130px; }
+.msg form { margin: 8px 0 4px; } .offer-box select { min-width: 0; }
 .offer-box { margin-top: 8px; } .offer-box form { margin-top: 6px; } .offer-box input { max-width: 140px; }
 
 .foot { border-top: 1px solid var(--line); color: var(--soft); } .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 32px; padding-block: 22px; } .foot p { margin: 0; } .foot nav { display: flex; gap: 20px; }

@@ -86,11 +86,29 @@ CREATE TABLE IF NOT EXISTS reports (
 );
 `;
 
+// Columns added after the site went live. Existing databases get them on the next start.
+const NEW_COLUMNS = [
+  ['books', 'exchange', "TEXT NOT NULL DEFAULT 'no'"],  // no | also (price or exchange) | only
+  ['books', 'wants', "TEXT NOT NULL DEFAULT ''"],       // books the owner would like in exchange
+  ['chats', 'swap_book_id', 'INTEGER'],                 // the other book, once an exchange is agreed
+  ['messages', 'swap_book_id', 'INTEGER'],              // for messages of kind 'swap'
+];
+
+function addColumns(db) {
+  db.transaction(() => {
+    for (const [table, column, type] of NEW_COLUMNS) {
+      const exists = db.pragma(`table_info(${table})`).some((c) => c.name === column);
+      if (!exists) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+    }
+  })();
+}
+
 export function openDb(dataDir) {
   fs.mkdirSync(path.join(dataDir, 'photos'), { recursive: true });
   const db = new Database(path.join(dataDir, 'takemybook.db'));
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.exec(SCHEMA);
+  addColumns(db);
   return db;
 }

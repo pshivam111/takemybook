@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en-IN">
+<html lang="<%= lang %>" dir="<%= dir %>" data-intl="<%= intl %>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><%= title ? `${title} | TakeMyBook` : 'TakeMyBook: give, sell and exchange used books' %></title>
-<% const about = locals.description || 'Give away, sell or exchange the old books you no longer need, and find one you do. Talk directly and agree on the rest.'; %>
+<title><%= title ? `${title} | TakeMyBook` : `TakeMyBook: ${t('Give, sell and exchange used books')}` %></title>
+<% const about = locals.description || t('Give away, sell or exchange the old books you no longer need, and find one you do. Talk directly and agree on the rest.'); %>
 <meta name="description" content="<%= about %>">
 <meta property="og:site_name" content="TakeMyBook">
-<meta property="og:title" content="<%= title || 'Give, sell and exchange used books' %>">
+<meta property="og:title" content="<%= title || t('Give, sell and exchange used books') %>">
 <meta property="og:description" content="<%= about %>">
 <% if (locals.shareImage) { %><meta property="og:image" content="<%= baseUrl + shareImage %>"><% } %>
 <meta name="theme-color" content="#ffc91f">
@@ -15,22 +15,32 @@
 <link rel="stylesheet" href="/static/style.css?v=<%= assetVersion %>">
 <script src="/static/app.js?v=<%= assetVersion %>" defer></script>
 </head>
-<body<% if (locals.bodyClass) { %> class="<%= bodyClass %>"<% } %>>
-<a class="skip" href="#main">Skip to content</a>
+<body<% if (locals.bodyClass) { %> class="<%= bodyClass %>"<% } %> data-texts="<%= JSON.stringify({
+  newPhoto: t('New photo {n}'), remove: t('Remove'), removePhoto: t('Remove new photo {n}'),
+  tooBig: t('Photos larger than {mb} MB were left out.'), tooMany: t('A book can have {max} photos, so the extra ones were left out.'),
+  agree: t('Agree to exchange'), notSent: t('Not sent. Please try again.'), offline: t('Not sent. Check your internet and try again.'), share: t('Share'),
+}) %>">
+<a class="skip" href="#main"><%= t('Skip to content') %></a>
 <header class="top">
   <div class="wrap top-row">
     <a class="logo" href="/">TakeMyBook</a>
-    <nav aria-label="Main">
-      <a href="/books">Find</a>
+    <nav aria-label="<%= t('Main') %>">
+      <a href="/books"><%= t('Find') %></a>
       <% if (user) { %>
-      <a href="/my-books">My books</a>
-      <a href="/chats">Chats<% if (unread) { %> <span class="count"><%= unread %><span class="hidden"> unread</span></span><% } %></a>
-      <a href="/account">Account</a>
+      <a href="/my-books"><%= t('My books') %></a>
+      <a href="/chats"><%= t('Chats') %><% if (unread) { %> <span class="count"><%= number(unread) %><span class="hidden"> <%= t('unread') %></span></span><% } %></a>
+      <a href="/account"><%= t('Account') %></a>
       <% } else { %>
-      <a href="/login">Log in</a>
+      <a href="/login"><%= t('Log in') %></a>
       <% } %>
-      <a class="nav-give" href="/books/new">Give a book</a>
+      <a class="nav-give" href="/books/new"><%= t('Give a book') %></a>
     </nav>
+    <form class="lang" method="post" action="/language">
+      <input type="hidden" name="next" value="<%= here %>">
+      <label class="hidden" for="lang"><%= t('Language of the site') %></label>
+      <select id="lang" name="lang" data-autosubmit autocomplete="off"><% for (const [code, { name }] of Object.entries(UI_LANGUAGES)) { %><option value="<%= code %>" lang="<%= code %>"<%= code === lang ? ' selected' : '' %>><%= name %></option><% } %></select>
+      <noscript><button>OK</button></noscript>
+    </form>
   </div>
 </header>
 <main id="main">

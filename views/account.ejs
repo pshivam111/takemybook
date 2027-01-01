@@ -1,15 +1,17 @@
 <%- include('partials/head') %>
-<div class="wrap slim section"><h1>Account</h1>
-<% if (saved) { %><p class="note good">Your details are saved.</p><% } %>
+<div class="wrap slim section"><h1><%= t('Account') %></h1>
+<% if (saved) { %><p class="note good"><%= t('Your details are saved.') %></p><% } %>
 <% if (error) { %><p class="note bad" role="alert"><%= error %></p><% } %>
 <form method="post" action="/account">
-  <p class="field"><label for="name">Your name</label><input id="name" name="name" value="<%= user.name %>" maxlength="60" required></p>
-  <p class="field"><label for="city">City or town</label><input id="city" name="city" value="<%= user.city %>" maxlength="60" required></p>
-  <p class="hint">You log in with <%= user.email %>.</p>
-  <button class="button">Save details</button></form>
-<form method="post" action="/logout"><button class="button plain">Log out</button></form>
-<details class="section"><summary>Delete my account</summary>
-  <form method="post" action="/account/delete" data-confirm="Delete your account for good?"><p>This deletes your books, photos and chats, for you and for the people you chatted with. It cannot be undone.</p>
-  <p class="field"><label for="password">Your password</label><input id="password" name="password" type="password" autocomplete="current-password" required></p><button class="button danger">Delete my account</button></form></details>
+  <p class="field"><label for="name"><%= t('Your name') %></label><input id="name" name="name" value="<%= user.name %>" maxlength="60" required></p>
+  <p class="field"><label for="city"><%= t('City or town') %></label><input id="city" name="city" value="<%= user.city %>" maxlength="60" required></p>
+  <p class="field"><label for="country"><%= t('Country') %></label><select id="country" name="country" autocomplete="country" required>
+    <% for (const [code, label] of countryList) { %><option value="<%= code %>"<%= code === user.country ? ' selected' : '' %>><%= label %></option><% } %></select></p>
+  <p class="hint"><%= t('You log in with {email}.', { email: user.email }) %></p>
+  <button class="button"><%= t('Save details') %></button></form>
+<form method="post" action="/logout"><button class="button plain"><%= t('Log out') %></button></form>
+<details class="section"><summary><%= t('Delete my account') %></summary>
+  <form method="post" action="/account/delete" data-confirm="<%= t('Delete your account for good?') %>"><p><%= t('This deletes your books, photos and chats, for you and for the people you chatted with. It cannot be undone.') %></p>
+  <p class="field"><label for="password"><%= t('Your password') %></label><input id="password" name="password" type="password" autocomplete="current-password" required></p><button class="button danger"><%= t('Delete my account') %></button></form></details>
 </div>
 <%- include('partials/foot') %>

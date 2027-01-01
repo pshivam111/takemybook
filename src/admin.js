@@ -13,7 +13,7 @@ export function adminRoutes(app, ctx) {
       FROM reports r JOIN users a ON a.id = r.reporter_id JOIN users z ON z.id = r.reported_id LEFT JOIN books b ON b.id = r.book_id
       WHERE r.resolved = 0 ORDER BY r.id DESC LIMIT 200`).all();
     const people = db.prepare(`
-      SELECT u.name, u.city, u.email, u.created_at, u.is_admin, u.is_banned,
+      SELECT u.name, u.city, u.country, u.email, u.created_at, u.is_admin, u.is_banned,
         (SELECT COUNT(*) FROM books b WHERE b.user_id = u.id AND b.status != 'removed') AS books,
         (SELECT COUNT(*) FROM chats c WHERE c.taker_id = u.id) AS requests
       FROM users u ORDER BY u.id DESC LIMIT ?`).all(PEOPLE_SHOWN);

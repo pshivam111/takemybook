@@ -1,88 +1,90 @@
 <%- include('partials/head', {
-  description: `${priceLabel(book)}, ${CONDITIONS[book.condition].toLowerCase()}, in ${book.city}.${book.author ? ` By ${book.author}.` : ''}`,
+  description: [book.author, priceLabel(book), t(CONDITIONS[book.condition]), place(book, null)].filter(Boolean).join(' · '),
   shareImage: photos[0] && `/photos/${photos[0].file}`,
 }) %>
 <div class="wrap section">
-<% if (justAdded) { %><p class="note good">Your book is listed. Share it so the right person finds it sooner.</p><% } %>
-<% if (reported) { %><p class="note good">Thank you. We will look at this listing.</p><% } %>
+<% if (justAdded) { %><p class="note good"><%= t('Your book is listed. Share it so the right person finds it sooner.') %></p><% } %>
+<% if (reported) { %><p class="note good"><%= t('Thank you. We will look at this listing.') %></p><% } %>
 <div class="book">
   <div class="book-pics">
     <% if (photos.length) { for (const [i, photo] of photos.entries()) { %>
-      <a href="/photos/<%= photo.file %>"><img src="/photos/<%= photo.file %>" alt="Photo <%= i + 1 %> of <%= book.title %>"></a>
+      <a href="/photos/<%= photo.file %>"><img src="/photos/<%= photo.file %>" alt="<%= t('Photo {n} of {title}', { n: number(i + 1), title: book.title }) %>"></a>
     <% } } else { %><%- include('partials/cover', { item: book }) %><% } %>
   </div>
   <div class="book-info">
-    <h1><%= book.title %></h1>
-    <% if (book.author) { %><p class="book-by"><%= book.author %></p><% } %>
+    <h1 dir="auto"><%= book.title %></h1>
+    <% if (book.author) { %><p class="book-by" dir="auto"><%= book.author %></p><% } %>
     <p class="book-price"><span class="price<%= isFree(book) ? ' free' : '' %>"><%= priceLabel(book) %></span>
-      <% if (book.status === 'reserved') { %><span class="tag">Kept for someone</span><% } %>
-      <% if (book.status === 'given') { %><span class="tag">Already given</span><% } %></p>
-    <% if (book.description) { %><p class="pre"><%= book.description %></p><% } %>
+      <% if (book.status === 'reserved') { %><span class="tag"><%= t('Kept for someone') %></span><% } %>
+      <% if (book.status === 'given') { %><span class="tag"><%= t('Already given') %></span><% } %></p>
+    <% if (book.description) { %><p class="pre" dir="auto"><%= book.description %></p><% } %>
     <dl class="facts">
-      <% if (book.wants) { %><div><dt>Would like</dt><dd><%= book.wants %></dd></div><% } %>
-      <div><dt>Condition</dt><dd><%= CONDITIONS[book.condition] %></dd></div>
-      <div><dt>Language</dt><dd><%= book.language %></dd></div>
-      <div><dt>Category</dt><dd><%= book.category %></dd></div>
+      <% if (book.wants) { %><div><dt><%= t('Would like') %></dt><dd dir="auto"><%= book.wants %></dd></div><% } %>
+      <div><dt><%= t('Condition') %></dt><dd><%= t(CONDITIONS[book.condition]) %></dd></div>
+      <div><dt><%= t('Language') %></dt><dd><%= bookLanguage(book.language) %></dd></div>
+      <div><dt><%= t('Category') %></dt><dd><%= t(book.category) %></dd></div>
       <% if (book.isbn) { %><div><dt>ISBN</dt><dd><%= book.isbn %></dd></div><% } %>
-      <div><dt>Handover</dt><dd><%= HANDOVERS[book.handover] %></dd></div>
-      <% if (book.handover !== 'pickup') { %><div><dt>Courier cost</dt><dd><%= { discuss: 'To be decided in chat', owner: `${book.owner_name} pays`, taker: 'The person taking it pays' }[book.courier_cost] %></dd></div><% } %>
-      <div><dt>Listed by</dt><dd><a href="/people/<%= book.user_id %>"><%= book.owner_name %></a>, <%= book.city %>, on <%= formatDay(book.created_at) %></dd></div>
+      <div><dt><%= t('Handover') %></dt><dd><%= t(HANDOVERS[book.handover]) %></dd></div>
+      <% if (book.handover !== 'pickup' && book.abroad) { %><div><dt><%= t('Other countries') %></dt><dd><%= t('Can be posted abroad') %></dd></div><% } %>
+      <% if (book.handover !== 'pickup') { %><div><dt><%= t('Postage') %></dt><dd><%= { discuss: t('To be decided in chat'), owner: t('{name} pays', { name: book.owner_name }), taker: t('The person taking it pays') }[book.courier_cost] %></dd></div><% } %>
+      <div><dt><%= t('Listed by') %></dt><dd><a href="/people/<%= book.user_id %>"><bdi><%= book.owner_name %></bdi></a> · <bdi><%= place(book, user) %></bdi></dd></div>
+      <div><dt><%= t('Listed on') %></dt><dd><%- when(book.created_at) %></dd></div>
     </dl>
-    <% const shareText = `${book.title} (${priceLabel(book)}, ${book.city}) ${baseUrl}/books/${book.id}`; %>
+    <% const shareText = `${book.title} (${priceLabel(book)}, ${place(book, null)}) ${baseUrl}/books/${book.id}`; %>
     <% if (mine) { %>
       <div class="actions">
-        <% if (book.status !== 'given') { %><a class="button" href="https://wa.me/?text=<%= encodeURIComponent(shareText) %>" target="_blank" rel="noopener">Share on WhatsApp</a><% } %>
-        <a class="button plain" href="/books/<%= book.id %>/edit">Edit</a>
-        <a class="button plain" href="/chats"><%= requests === 1 ? '1 request' : `${requests} requests` %></a>
+        <% if (book.status !== 'given') { %><a class="button" href="https://wa.me/?text=<%= encodeURIComponent(shareText) %>" target="_blank" rel="noopener" data-share="<%= shareText %>"><%= t('Share on WhatsApp') %></a><% } %>
+        <a class="button plain" href="/books/<%= book.id %>/edit"><%= t('Edit') %></a>
+        <a class="button plain" href="/chats"><%= count(requests, '{n} request', '{n} requests') %></a>
       </div>
     <% } else { %>
       <% if (chat) { %>
-        <div class="actions"><a class="button" href="/chats/<%= chat.id %>">Open your chat with <%= book.owner_name %></a></div>
+        <div class="actions"><a class="button" href="/chats/<%= chat.id %>"><%= t('Open your chat with {name}', { name: book.owner_name }) %></a></div>
       <% } else if (book.status === 'given') { %>
-        <p class="note">This book has found its reader. <a href="/books?q=<%= encodeURIComponent(book.title) %>">Look for another copy</a></p>
+        <p class="note"><%= t('This book has found its reader.') %> <a href="/books?q=<%= encodeURIComponent(book.title) %>"><%= t('Look for another copy') %></a></p>
       <% } else if (blocked) { %>
-        <p class="note">You cannot message this person.</p>
+        <p class="note"><%= t('You cannot message this person.') %></p>
       <% } else if (!user) { %>
-        <div class="actions"><a class="button" href="/login?next=<%= encodeURIComponent('/books/' + book.id) %>">Log in to ask for this book</a></div>
+        <div class="actions"><a class="button" href="/login?next=<%= encodeURIComponent('/books/' + book.id) %>"><%= t('Log in to ask for this book') %></a></div>
       <% } else { %>
         <form class="request" id="ask" method="post" action="/books/<%= book.id %>/request">
-          <h2>Ask <%= book.owner_name %> for this book</h2>
-          <% if (book.status === 'reserved') { %><p>It is being kept for someone, but you can ask in case that falls through.</p><% } %>
+          <h2><%= t('Ask {name} for this book', { name: book.owner_name }) %></h2>
+          <% if (book.status === 'reserved') { %><p><%= t('It is being kept for someone, but you can ask in case that falls through.') %></p><% } %>
           <% const canSwap = book.exchange !== 'no', picked = canSwap && myBooks.some((b) => b.id === offer), only = book.exchange === 'only', swapFirst = myBooks.length && (picked || only); %>
           <% if (canSwap && !myBooks.length) { %>
-          <p class="note">To offer an exchange, <a href="/books/new?swap_for=<%= book.id %>">list a book you have</a> first. You will come straight back here.</p>
+          <p class="note"><%- linked('To offer an exchange, [list a book you have] first. You will come straight back here.', [`/books/new?swap_for=${book.id}`]) %></p>
           <% } %>
           <% if (book.price || canSwap) { %>
-          <fieldset class="choices"><legend class="hidden">What would you like to offer?</legend>
-            <% if (canSwap && myBooks.length) { %><label><input type="radio" name="want" value="swap"<%= swapFirst ? ' checked' : '' %>> <span>I’ll exchange one of my books</span></label><% } %>
-            <% if (!only) { %><label><input type="radio" name="want" value="asking"<%= swapFirst ? '' : ' checked' %>> <span>I’ll pay <%= rupees(book.price) %></span></label><% } %>
-            <label><input type="radio" name="want" value="offer"<%= only && !myBooks.length ? ' checked' : '' %>> <span><%= only ? 'I’ll offer a price instead' : 'I’ll offer another price' %></span></label>
-            <% if (!only) { %><label><input type="radio" name="want" value="free"> <span>I’d like it free</span></label><% } %>
+          <fieldset class="choices"><legend class="hidden"><%= t('What would you like to offer?') %></legend>
+            <% if (canSwap && myBooks.length) { %><label><input type="radio" name="want" value="swap"<%= swapFirst ? ' checked' : '' %>> <span><%= t('I’ll exchange one of my books') %></span></label><% } %>
+            <% if (!only) { %><label><input type="radio" name="want" value="asking"<%= swapFirst ? '' : ' checked' %>> <span><%= t('I’ll pay {price}', { price: money(book.price, book.currency) }) %></span></label><% } %>
+            <label><input type="radio" name="want" value="offer"<%= only && !myBooks.length ? ' checked' : '' %>> <span><%= only ? t('I’ll offer a price instead') : t('I’ll offer another price') %></span></label>
+            <% if (!only) { %><label><input type="radio" name="want" value="free"> <span><%= t('I’d like it free') %></span></label><% } %>
           </fieldset>
           <% if (canSwap && myBooks.length) { %>
-          <p class="field" data-show-when="want=swap" data-needed><label for="swap_book">Your book</label><select id="swap_book" name="swap_book">
+          <p class="field" data-show-when="want=swap" data-needed><label for="swap_book"><%= t('Your book') %></label><select id="swap_book" name="swap_book">
             <% for (const b of myBooks) { %><option value="<%= b.id %>"<%= b.id === offer ? ' selected' : '' %>><%= b.title %></option><% } %></select></p>
           <% } %>
-          <p class="field" data-show-when="want=offer" data-needed><label for="amount">Your offer in ₹</label><input id="amount" name="amount" inputmode="numeric" maxlength="7"></p>
+          <p class="field" data-show-when="want=offer" data-needed><label for="amount"><%= t('Your offer in {currency}', { currency: book.currency }) %></label><input id="amount" name="amount" inputmode="numeric" maxlength="14"></p>
           <% } else { %><input type="hidden" name="want" value="asking"><% } %>
-          <p class="field"><label for="body">Message</label>
-            <textarea id="body" name="body" rows="3" maxlength="2000" placeholder="Where you are, and if you need it by courier"></textarea></p>
-          <button class="button">Send request</button>
+          <p class="field"><label for="body"><%= t('Message') %></label>
+            <textarea dir="auto" id="body" name="body" rows="3" maxlength="2000" placeholder="<%= t('Where you are, and if you need it posted') %>"></textarea></p>
+          <button class="button"><%= t('Send request') %></button>
         </form>
       <% } %>
       <div class="quiet">
-        <a href="https://wa.me/?text=<%= encodeURIComponent(shareText) %>" target="_blank" rel="noopener">Share on WhatsApp</a>
+        <a href="https://wa.me/?text=<%= encodeURIComponent(shareText) %>" target="_blank" rel="noopener" data-share="<%= shareText %>"><%= t('Share on WhatsApp') %></a>
         <% if (user) { %>
-        <details><summary>Report this listing</summary>
+        <details><summary><%= t('Report this listing') %></summary>
           <form method="post" action="/books/<%= book.id %>/report">
-            <p class="field"><label for="reason">What is wrong?</label><textarea id="reason" name="reason" rows="2" maxlength="500" required></textarea></p>
-            <button class="button plain">Send report</button>
+            <p class="field"><label for="reason"><%= t('What is wrong?') %></label><textarea id="reason" name="reason" rows="2" maxlength="500" required></textarea></p>
+            <button class="button plain"><%= t('Send report') %></button>
           </form></details>
         <% } %>
       </div>
     <% } %>
   </div>
 </div>
-<% if (more.length) { %><section class="section"><div class="section-head"><h2>More books from <%= mine ? 'you' : book.owner_name %></h2><a href="/people/<%= book.user_id %>">See the whole shelf</a></div><%- include('partials/grid', { books: more }) %></section><% } %>
+<% if (more.length) { %><section class="section"><div class="section-head"><h2><%= mine ? t('More of your books') : t('More books from {name}', { name: book.owner_name }) %></h2><a href="/people/<%= book.user_id %>"><%= t('See the whole shelf') %></a></div><%- include('partials/grid', { books: more }) %></section><% } %>
 </div>
 <%- include('partials/foot') %>

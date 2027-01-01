@@ -8,12 +8,15 @@ import multer from 'multer';
 import * as constants from './constants.js';
 import { openDb } from './db.js';
 import { createMailer } from './mail.js';
-import { authRoutes, loadUser } from './auth.js';
+import { authRoutes, loadUser, readCookie } from './auth.js';
 import { bookRoutes } from './books.js';
 import { chatRoutes, unreadCount } from './chats.js';
 import { adminRoutes } from './admin.js';
 import * as format from './format.js';
+import { getLocale, preferredLanguage, UI_LANGUAGES } from './i18n.js';
+import { safeNext } from './forms.js';
 
+const LANG_COOKIE = 'tmb_lang';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export function createApp({
@@ -40,7 +43,7 @@ export function createApp({
     .update(fs.readFileSync(path.join(root, 'public/app.js')))
     .update(fs.readFileSync(path.join(root, 'public/style.css')))
     .digest('hex').slice(0, 10);
-  Object.assign(app.locals, constants, format, { db, baseUrl: ctx.baseUrl, assetVersion });
+  Object.assign(app.locals, constants, format, { UI_LANGUAGES, db, baseUrl: ctx.baseUrl, assetVersion });
 
   app.use(helmet({
     contentSecurityPolicy: {
@@ -58,9 +61,17 @@ export function createApp({
     referrerPolicy: { policy: 'same-origin' },
   }));
 
+  const setLanguage = (req, res, lang) => {
+    const locale = getLocale(lang);
+    req.t = locale.t;
+    req.locale = locale;
+    Object.assign(res.locals, locale);
+  };
   app.use((req, res, next) => {
     // Defaults come first so error pages can always be drawn.
-    Object.assign(res.locals, { user: null, unread: 0 });
+    Object.assign(res.locals, { user: null, unread: 0, here: req.method === 'GET' ? safeNext(req.originalUrl) : '/' });
+    setLanguage(req, res, readCookie(req, LANG_COOKIE) || preferredLanguage(req.get('accept-language')));
+    res.vary('Accept-Language');
     next();
   });
 
@@ -83,15 +94,27 @@ export function createApp({
     }
     if (sameOrigin) return next();
     res.status(403).render('message', {
-      title: 'Please try again', text: 'This form was sent from outside TakeMyBook. Open the page here and send it again.',
+      title: req.t('Please try again'), text: req.t('This form was sent from outside TakeMyBook. Open the page here and send it again.'),
     });
   });
 
   app.use(express.urlencoded({ extended: false, limit: '64kb' }));
   app.use(loadUser(ctx));
   app.use((req, res, next) => {
-    if (req.user) res.locals.unread = unreadCount(db, req.user.id);
+    if (req.user) {
+      res.locals.unread = unreadCount(db, req.user.id);
+      if (!readCookie(req, LANG_COOKIE)) setLanguage(req, res, req.user.lang);
+    }
     next();
+  });
+
+  app.post('/language', (req, res) => {
+    const { lang } = req.body;
+    if (typeof lang === 'string' && Object.hasOwn(UI_LANGUAGES, lang)) {
+      res.cookie(LANG_COOKIE, lang, { httpOnly: true, sameSite: 'lax', secure, path: '/', maxAge: 365 * 24 * 60 * 60 * 1000 });
+      if (req.user) db.prepare('UPDATE users SET lang = ? WHERE id = ?').run(lang, req.user.id);
+    }
+    res.redirect(safeNext(req.body.next));
   });
 
   app.get('/robots.txt', (req, res) => {
@@ -109,7 +132,7 @@ export function createApp({
         urls.map((u) => `<url><loc>${ctx.baseUrl}${u}</loc></url>`).join('')}</urlset>`,
     );
   });
-  app.get('/safety', (req, res) => res.render('safety', { title: 'Stay safe' }));
+  app.get('/safety', (req, res) => res.render('safety', { title: req.t('Stay safe') }));
 
   authRoutes(app, ctx);
   bookRoutes(app, ctx);
@@ -118,20 +141,20 @@ export function createApp({
 
   app.use((req, res) => {
     res.status(404).render('message', {
-      title: 'Page not found', text: 'This page does not exist, or the book has been taken down.',
+      title: req.t('Page not found'), text: req.t('This page does not exist, or the book has been taken down.'),
     });
   });
 
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
     let status = err.status || 500;
-    let text = 'Something went wrong on our side. Please try again in a minute.';
+    let text = req.t('Something went wrong on our side. Please try again in a minute.');
     if (err instanceof multer.MulterError) {
       status = 413;
-      text = `Please add at most ${constants.MAX_PHOTOS} photos, each smaller than ${constants.MAX_PHOTO_MB} MB.`;
+      text = req.t('Please add at most {max} photos, each smaller than {mb} MB.', { max: constants.MAX_PHOTOS, mb: constants.MAX_PHOTO_MB });
     } else if (status >= 500) console.error(err);
-    else text = 'That request could not be understood. Please go back and try again.';
-    res.status(status).render('message', { title: 'That did not work', text });
+    else text = req.t('That request could not be understood. Please go back and try again.');
+    res.status(status).render('message', { title: req.t('That did not work'), text });
   });
 
   return app;

@@ -2,9 +2,10 @@
 // Once agreed, both books are reserved for that chat and chats.swap_book_id holds the offered one.
 const HELD = "status = 'reserved' AND reserved_chat_id = ?";
 
-export const addStatus = (db, chatId, senderId, body) =>
-  db.prepare("INSERT INTO messages (chat_id, sender_id, kind, body, created_at) VALUES (?, ?, 'status', ?, ?)")
-    .run(chatId, senderId, body, Date.now());
+// The text is stored in English with its values, and each person reads it in their own language.
+export const addStatus = (db, chatId, senderId, body, params = {}) =>
+  db.prepare("INSERT INTO messages (chat_id, sender_id, kind, body, params, created_at) VALUES (?, ?, 'status', ?, ?, ?)")
+    .run(chatId, senderId, body, JSON.stringify(params), Date.now());
 
 export const swapIsOn = (chat) =>
   Boolean(chat.swap_book_id && chat.status === 'reserved' && chat.reserved_chat_id === chat.id);
@@ -25,7 +26,7 @@ export function agreeSwap(db, chat, messageId, user) {
     db.prepare("UPDATE books SET status = 'reserved', reserved_chat_id = ? WHERE id IN (?, ?)")
       .run(chat.id, chat.book_id, offer.swap_book_id);
     db.prepare('UPDATE chats SET swap_book_id = ? WHERE id = ?').run(offer.swap_book_id, chat.id);
-    return `${user.name} agreed to exchange “${mine.title}” and “${theirs.title}”. Both books are now kept for each other.`;
+    return { name: user.name, one: mine.title, two: theirs.title };
   })();
 }
 

@@ -1,4 +1,34 @@
 // Small helpers. The site also works without JavaScript, apart from live chat updates.
+const texts = JSON.parse(document.body.dataset.texts);
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => values[key] ?? all);
+
+// Dates and times in the visitor's own time zone.
+const { lang, dataset } = document.documentElement;
+// The visitor's own variety of the language, such as en-US, decides the order of day and month.
+const intl = (lang !== 'ar' && navigator.languages.find((own) => own.split('-')[0] === lang)) || dataset.intl;
+const clocks = {
+  day: new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', year: 'numeric' }),
+  time: new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }),
+  today: new Intl.DateTimeFormat(intl, { hour: 'numeric', minute: '2-digit' }),
+};
+const showTime = (el) => {
+  const date = new Date(el.dateTime);
+  const today = date.toDateString() === new Date().toDateString();
+  el.textContent = clocks[el.dataset.when === 'time' && today ? 'today' : el.dataset.when].format(date);
+};
+document.querySelectorAll('time[data-when]').forEach(showTime);
+
+// Phones can share to any app. Elsewhere the link opens WhatsApp.
+if (navigator.share) {
+  for (const link of document.querySelectorAll('[data-share]')) {
+    link.textContent = texts.share;
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      navigator.share({ text: link.dataset.share }).catch(() => {}); // closed without sharing
+    });
+  }
+}
+
 document.addEventListener('change', (e) => {
   if (e.target.matches('[data-autosubmit]')) e.target.form.requestSubmit();
 });
@@ -50,12 +80,12 @@ if (photoInput) {
       const box = document.createElement('div');
       const img = new Image();
       img.src = URL.createObjectURL(file);
-      img.alt = `New photo ${i + 1}`;
+      img.alt = fill(texts.newPhoto, { n: i + 1 });
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'link';
-      remove.textContent = 'Remove';
-      remove.setAttribute('aria-label', `Remove new photo ${i + 1}`);
+      remove.textContent = texts.remove;
+      remove.setAttribute('aria-label', fill(texts.removePhoto, { n: i + 1 }));
       remove.addEventListener('click', () => {
         photos = photos.filter((other) => other !== file);
         note.hidden = true;
@@ -71,8 +101,8 @@ if (photoInput) {
     const room = Math.max(0, Number(photoInput.dataset.photos) - kept - photos.length);
     const small = files.filter((file) => file.size <= maxMb * 1024 * 1024);
     const problems = [];
-    if (small.length < files.length) problems.push(`Photos larger than ${maxMb} MB were left out.`);
-    if (small.length > room) problems.push(`A book can have ${photoInput.dataset.photos} photos, so the extra ones were left out.`);
+    if (small.length < files.length) problems.push(fill(texts.tooBig, { mb: maxMb }));
+    if (small.length > room) problems.push(fill(texts.tooMany, { max: photoInput.dataset.photos }));
     note.textContent = problems.join(' ');
     note.hidden = !problems.length;
     photos.push(...small.slice(0, room));
@@ -112,7 +142,7 @@ if (list) {
       el.textContent = text;
       li.append(el);
     };
-    if (m.offer) part('strong', 'offer', m.offer === 'Free' ? 'Can I have it free?' : `Offer: ${m.offer}`);
+    if (m.offer) part('strong', 'offer', m.offer);
     if (m.swap) {
       part('strong', 'offer', m.swap.link ? '' : m.swap.title);
       if (m.swap.link) {
@@ -121,9 +151,12 @@ if (list) {
         a.textContent = m.swap.title;
         li.lastElementChild.append(a);
       }
-      part('span', 'pre', `in exchange for ${m.swap.wanted}`);
+      part('span', 'pre', m.swap.note);
     }
-    if (m.body) part('span', 'pre', m.body);
+    if (m.body) {
+      part('span', 'pre', m.body);
+      li.lastElementChild.dir = 'auto';
+    }
     if (m.swap?.canAgree) {
       const form = document.createElement('form');
       form.method = 'post';
@@ -131,11 +164,15 @@ if (list) {
       const id = document.createElement('input');
       Object.assign(id, { type: 'hidden', name: 'message', value: m.id });
       const agree = document.createElement('button');
-      Object.assign(agree, { className: 'button', name: 'action', value: 'agree', textContent: 'Agree to exchange' });
+      Object.assign(agree, { className: 'button', name: 'action', value: 'agree', textContent: texts.agree });
       form.append(id, agree);
       li.append(form);
     }
-    part('time', '', m.time);
+    const time = document.createElement('time');
+    time.dateTime = new Date(m.at).toISOString();
+    time.dataset.when = 'time';
+    showTime(time);
+    li.append(time);
     list.append(li);
   };
 
@@ -172,12 +209,12 @@ if (list) {
       errorBox.hidden = true;
       try {
         const res = await fetch(url, { method: 'POST', headers, body: new URLSearchParams(new FormData(form)) });
-        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Not sent. Please try again.');
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || texts.notSent);
         form.reset();
         form.closest('details')?.removeAttribute('open');
         await refresh();
       } catch (err) {
-        errorBox.textContent = err instanceof TypeError ? 'Not sent. Check your internet and try again.' : err.message;
+        errorBox.textContent = err instanceof TypeError ? texts.offline : err.message;
         errorBox.hidden = false;
       }
       button.disabled = false;

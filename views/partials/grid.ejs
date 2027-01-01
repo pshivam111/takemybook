@@ -2,9 +2,9 @@
 <% for (const book of books) { %>
   <li><a class="card" href="/books/<%= book.id %>">
     <%- include('cover', { item: book }) %>
-    <span class="card-title"><%= book.title %></span>
-    <% if (book.author) { %><span class="card-by"><%= book.author %></span><% } %>
-    <span class="card-foot"><span class="price<%= isFree(book) ? ' free' : '' %>"><%= priceLabel(book) %></span><span class="card-city"><%= book.city %></span></span>
+    <span class="card-title" dir="auto"><%= book.title %></span>
+    <% if (book.author) { %><span class="card-by" dir="auto"><%= book.author %></span><% } %>
+    <span class="card-foot"><span class="price<%= isFree(book) ? ' free' : '' %>"><%= priceLabel(book) %></span><span class="card-city"><%= place(book, user) %></span></span>
   </a></li>
 <% } %>
 </ul>

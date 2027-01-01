@@ -1,10 +1,10 @@
 <%- include('partials/head') %>
-<div class="wrap slim section"><h1>Log in</h1>
+<div class="wrap slim section"><h1><%= t('Log in') %></h1>
 <% if (notice) { %><p class="note good"><%= notice %></p><% } %>
 <% if (error) { %><p class="note bad" role="alert"><%= error %></p><% } %>
 <form method="post" action="/login"><input type="hidden" name="next" value="<%= next %>">
-  <p class="field"><label for="email">Email</label><input id="email" name="email" type="email" value="<%= email %>" autocomplete="email" required></p>
-  <p class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></p>
-  <button class="button">Log in</button></form>
-<p>New here? <a href="/signup?next=<%= encodeURIComponent(next) %>">Create an account</a></p><p><a href="/forgot">Forgot password</a></p></div>
+  <p class="field"><label for="email"><%= t('Email') %></label><input id="email" name="email" type="email" value="<%= email %>" autocomplete="email" required></p>
+  <p class="field"><label for="password"><%= t('Password') %></label><input id="password" name="password" type="password" autocomplete="current-password" required></p>
+  <button class="button"><%= t('Log in') %></button></form>
+<p><%- linked('New here? [Create an account]', [`/signup?next=${encodeURIComponent(next)}`]) %></p><p><a href="/forgot"><%= t('Forgot password') %></a></p></div>
 <%- include('partials/foot') %>

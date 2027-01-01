@@ -49,3 +49,13 @@ Without `SMTP_URL` the site works, but "Forgot password" and new-message emails 
 - `src/constants.js`: categories, languages and limits.
 - `deploy/`: the AWS guide and server setup script.
 - `views/`: pages. `public/`: styles and browser script.
+
+## Languages and countries
+
+The site opens in the visitor's language (English, Hindi, Spanish, French, Portuguese, Arabic or Chinese) and has a
+language menu at the top. English text is written in the pages themselves as `t('…')`; the other languages are in
+`src/locales/`, looked up by the English text. After changing any text, change it in every file there too: `npm test`
+lists what is missing. To add a language, add it to `UI_LANGUAGES` in `src/i18n.js` and add its file.
+
+Countries and their currencies are in `src/places.js`. Prices are whole amounts in the currency the owner chose, and are
+never converted.

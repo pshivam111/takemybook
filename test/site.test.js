@@ -5,7 +5,10 @@ import path from 'node:path';
 import { after, before, test } from 'node:test';
 import sharp from 'sharp';
 import { createApp } from '../src/app.js';
-import { safeNext } from '../src/forms.js';
+import { openDb } from '../src/db.js';
+import { amount, safeNext } from '../src/forms.js';
+import { getLocale, preferredLanguage, UI_LANGUAGES } from '../src/i18n.js';
+import { siteTexts } from './texts.js';
 
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tmb-'));
 const mails = [];
@@ -44,7 +47,7 @@ class Visitor {
   static async join(name, extra = {}) {
     const v = new Visitor();
     v.email = `${name.toLowerCase()}@example.com`;
-    const res = await v.go('/signup', { form: { name, email: v.email, city: 'Pune', password: 'long enough', ...extra } });
+    const res = await v.go('/signup', { form: { name, email: v.email, city: 'Pune', country: 'IN', password: 'long enough', ...extra } });
     assert.equal(res.status, 302, res.text);
     return v;
   }
@@ -53,7 +56,7 @@ class Visitor {
     const data = new FormData();
     const all = {
       title: 'Godan', author: 'Premchand', category: 'Novels & stories', language: 'Hindi', condition: 'good',
-      price_type: 'free', handover: 'both', courier_cost: 'discuss', city: 'Pune', ...fields,
+      price_type: 'free', handover: 'both', courier_cost: 'discuss', city: 'Pune', country: 'IN', currency: 'INR', ...fields,
     };
     for (const [k, v] of Object.entries(all)) data.set(k, v);
     for (const p of photos) data.append('photos', new Blob([p]), 'p.jpg');
@@ -78,7 +81,7 @@ test('list, search, request, chat, keep and give a book', async () => {
   const owner = await Visitor.join('Owner');
   const taker = await Visitor.join('Taker');
   const nosy = await Visitor.join('Nosy');
-  const { id } = await owner.list({ title: 'गोदान 100%', price_type: 'price', price: '1,20', isbn: '978-81-7028-001-9' }, [await photo()]);
+  const { id } = await owner.list({ title: 'गोदान 100%', price_type: 'price', price: '120', isbn: '978-81-7028-001-9' }, [await photo()]);
   assert.ok(id);
 
   const finds = async (query) => (await taker.go(`/books?${query}`)).text.includes(`href="/books/${id}"`);
@@ -147,7 +150,7 @@ test('people can change only their own books', async () => {
   assert.equal((await a.go(`/books/${id}/request`, { form: { want: 'asking' } })).status, 404, 'cannot ask for your own book');
   const edit = await a.go(`/books/${id}/edit`, { multipart: (() => {
     const d = new FormData();
-    for (const [k, v] of Object.entries({ title: 'Gaban', category: 'Other', language: 'Hindi', condition: 'worn', price_type: 'price', price: '50', handover: 'pickup', city: 'Agra' })) d.set(k, v);
+    for (const [k, v] of Object.entries({ title: 'Gaban', category: 'Other', language: 'Hindi', condition: 'worn', price_type: 'price', price: '50', handover: 'pickup', city: 'Agra', country: 'IN', currency: 'INR' })) d.set(k, v);
     return d;
   })() });
   assert.equal(edit.to, `/books/${id}`);
@@ -158,7 +161,7 @@ test('bad listings are explained and keep what was typed', async () => {
   const v = await Visitor.join('Typo');
   const res = await v.list({ price_type: 'price', price: '-5' });
   assert.equal(res.status, 400);
-  assert.match(res.text, /Enter a price between/);
+  assert.match(res.text, /Enter a whole amount from 1 to/);
   assert.match(res.text, /value="Godan"/);
 });
 
@@ -261,9 +264,9 @@ test('exchange: offer, agree, call off, finish', async () => {
   const chat = (await b.go(`/books/${want}/request`, { form: { want: 'swap', swap_book: mystery, body: 'Swap?' } })).to;
   const lastMessage = () => app.locals.db.prepare('SELECT MAX(id) FROM messages WHERE chat_id = ?').pluck().get(chat.split('/')[2]);
   const first = lastMessage();
-  assert.match((await a.go('/chats')).text, /Exchange for Bela mystery/);
-  assert.match((await a.go(chat)).text, /Agree to exchange/);
-  assert.doesNotMatch((await b.go(chat)).text, /Agree to exchange/);
+  assert.match((await a.go('/chats')).text, /Exchange: Bela mystery/);
+  assert.match((await a.go(chat)).text, />Agree to exchange</);
+  assert.doesNotMatch((await b.go(chat)).text, />Agree to exchange</);
   const agree = (who, message) => who.go(`${chat}/swap`, { form: { action: 'agree', message } });
   assert.equal((await agree(b, first)).status, 400, 'you cannot agree to your own offer');
   assert.equal((await agree(c, first)).status, 404);
@@ -324,4 +327,102 @@ test('forms sent from other sites are refused', async () => {
   }
   assert.equal(safeNext('/books/3?a=b'), '/books/3?a=b');
   for (const bad of ['//x.com', '/\\x.com', 'https://x.com', '/a\nb', undefined, ['/a']]) assert.equal(safeNext(bad), '/');
+});
+
+test('every language has every text, with the same values and links', () => {
+  const texts = siteTexts();
+  assert.ok(texts.length > 250);
+  const marks = (text) => (text.match(/\{\w+\}|[[\]]/g) || []).sort().join();
+  for (const lang of Object.keys(UI_LANGUAGES).filter((code) => code !== 'en')) {
+    const lines = JSON.parse(fs.readFileSync(new URL(`../src/locales/${lang}.json`, import.meta.url), 'utf8'));
+    assert.deepEqual(texts.filter((text) => !lines[text]), [], `missing in ${lang}`);
+    assert.deepEqual(Object.keys(lines).filter((text) => !texts.includes(text)), [], `no longer used in ${lang}`);
+    for (const [text, line] of Object.entries(lines)) {
+      if (typeof line === 'string') assert.equal(marks(line), marks(text), `${lang}: ${text}`);
+      else for (const n of [0, 1, 2, 3, 11, 100]) assert.ok(getLocale(lang).count(n, '', text), `${lang}: ${text} ${n}`);
+    }
+  }
+  assert.equal(preferredLanguage('de-DE,pt-BR;q=0.8,en;q=0.9'), 'en');
+  assert.equal(preferredLanguage('de,constructor'), 'en');
+});
+
+test('pages open in every language, and the choice is kept', async () => {
+  const v = await Visitor.join('Polyglot');
+  const { id } = await v.list({ title: 'Kokoro', price_type: 'either', price: '5' });
+  for (const lang of Object.keys(UI_LANGUAGES)) {
+    const headers = { 'accept-language': lang };
+    for (const url of ['/', '/books', `/books/${id}`, '/signup', '/login', '/forgot', '/safety', '/nope']) {
+      const { text } = await new Visitor().go(url, { headers });
+      assert.match(text, new RegExp(`<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"`), url);
+      assert.doesNotMatch(text, /undefined|\[object/, `${lang} ${url}`);
+    }
+  }
+  const session = v.cookie;
+  const set = await v.go('/language', { form: { lang: 'es', next: '/my-books' } });
+  assert.equal(set.to, '/my-books');
+  for (const cookie of [`${session}; ${set.setCookie.split(';')[0]}`, session]) {
+    v.cookie = cookie;
+    for (const url of ['/my-books', '/books/new', `/books/${id}/edit`, '/chats', '/account']) {
+      assert.match((await v.go(url)).text, /<html lang="es"/, 'also on another device');
+    }
+  }
+  assert.equal((await v.go('/language', { form: { lang: 'constructor', next: '//evil.example' } })).to, '/');
+});
+
+test('people in different countries and languages can deal with each other', async () => {
+  const yuki = await Visitor.join('Yuki', { city: 'Ōsaka', country: 'JP' });
+  const lucia = await Visitor.join('Lucía', { city: 'Madrid', country: 'ES' });
+  assert.equal((await new Visitor().go('/signup', { form: { name: 'X', email: 'x@example.com', city: 'Y', password: 'long enough' } })).status, 400);
+  app.locals.db.prepare("UPDATE users SET lang = 'es' WHERE email = ?").run(lucia.email);
+
+  const form = (await yuki.go('/books/new')).text;
+  assert.match(form, /value="JPY" selected/);
+  const { id } = await yuki.list({ title: 'ÉTRANGER', city: 'Ōsaka', country: 'JP', currency: 'JPY', price_type: 'price', price: '1,500', abroad: '1' });
+  const { id: near } = await yuki.list({ title: 'Étranger near', city: 'Kyoto', country: 'JP', handover: 'pickup', abroad: '1' });
+  const finds = async (query) => {
+    const { text } = await lucia.go(`/books?${query}`);
+    return [id, near].map((n) => text.includes(`href="/books/${n}"`));
+  };
+  assert.deepEqual(await finds('q=etranger'), [true, true], 'accents and capitals do not matter');
+  assert.deepEqual(await finds('city=osaka&country=JP'), [true, false]);
+  assert.deepEqual(await finds('country=ES'), [false, false]);
+  assert.deepEqual(await finds('abroad=1&q=etranger'), [true, false], 'meeting only cannot go abroad');
+
+  const page = (await lucia.go(`/books/${id}`)).text;
+  assert.match(page, /1500\s*JPY/);
+  assert.match(page, /Ōsaka, Japón/);
+  assert.doesNotMatch((await yuki.go(`/books/${id}`)).text, /Ōsaka, Japan<\/bdi>/, 'no country for people who live there');
+
+  const chat = (await lucia.go(`/books/${id}/request`, { form: { want: 'offer', amount: '900' } })).to;
+  mails.length = 0;
+  await yuki.go(`${chat}/book`, { form: { status: 'reserved' } });
+  await new Promise((done) => { setTimeout(done, 50); });
+  assert.match(mails[0].subject, /te ha escrito sobre/, 'emails are in the reader’s language');
+  assert.match((await lucia.go(chat)).text, /Yuki ha reservado este libro para Lucía\./);
+  assert.match((await yuki.go(chat)).text, /Offer: JP¥900[^]*Yuki kept this book for Lucía\./);
+});
+
+test('amounts are read safely in every style', () => {
+  for (const [typed, value] of [['1200', 1200], ['1,200', 1200], ['1.200', 1200], ['1,20,000', 120000], ['1 200', 1200], ['€ 15', 15], ['१२०', 120], ['١٬٢٠٠', 1200]]) {
+    assert.equal(amount(typed, 1e8), value, typed);
+  }
+  for (const typed of ['4.50', '4,5', '-5', '', 'abc', '1e5', '999999999']) assert.equal(amount(typed, 1e8 - 1), null, typed);
+});
+
+test('a database from when the site was only for India still works', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tmb-old-'));
+  const old = openDb(dir);
+  for (const [table, column] of [['users', 'country'], ['users', 'lang'], ['books', 'country'], ['books', 'currency'], ['books', 'abroad'], ['messages', 'currency'], ['messages', 'params']]) {
+    old.exec(`ALTER TABLE ${table} DROP COLUMN ${column}`);
+  }
+  old.exec(`INSERT INTO users (name, email, password, city, created_at) VALUES ('A', 'a@example.com', 'x', 'Pune', 1);
+    INSERT INTO books (user_id, title, category, language, condition, price, handover, courier_cost, city, created_at)
+    VALUES (1, 'B', 'School & NCERT', 'Hindi', 'good', 50, 'both', 'discuss', 'Pune', 1)`);
+  old.close();
+  const db = openDb(dir);
+  const book = db.prepare('SELECT price, currency, country, category FROM books').get();
+  assert.deepEqual(book, { price: 50, currency: 'INR', country: 'IN', category: 'School books' });
+  assert.deepEqual(db.prepare('SELECT country, lang FROM users').get(), { country: 'IN', lang: 'en' });
+  db.close();
+  fs.rmSync(dir, { recursive: true });
 });

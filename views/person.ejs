@@ -1,18 +1,18 @@
 <%- include('partials/head') %>
 <div class="wrap section">
-<h1><%= user && user.id === person.id ? 'Your shelf' : `${person.name}’s books` %></h1>
-<p class="muted"><%= person.city %>. Joined <%= formatDay(person.created_at) %>.</p>
+<h1><%= user && user.id === person.id ? t('Your shelf') : t('Books from {name}', { name: person.name }) %></h1>
+<p class="muted"><%= place(person, user) %> · <%- t('Joined {date}', { date: when(person.created_at) }) %></p>
 <form class="search filters" action="/people/<%= person.id %>" role="search">
-  <label class="hidden" for="q">Search this shelf</label>
-  <input id="q" name="q" type="search" value="<%= filters.q %>" placeholder="Search this shelf" maxlength="100"><button>Search</button>
+  <label class="hidden" for="q"><%= t('Search this shelf') %></label>
+  <input id="q" name="q" type="search" value="<%= filters.q %>" placeholder="<%= t('Search this shelf') %>" maxlength="100"><button><%= t('Search') %></button>
 </form>
-<p class="muted"><%= total === 1 ? '1 book' : `${total.toLocaleString('en-IN')} books` %></p>
+<p class="muted"><%= count(total, '{n} book', '{n} books') %></p>
 <% if (books.length) { %>
   <%- include('partials/grid', { books }) %>
-  <% if (pages > 1) { %><nav class="pager" aria-label="Pages">
-    <% if (page > 1) { %><a href="<%= pageUrl(page - 1) %>">Previous</a><% } %><span>Page <%= page %> of <%= pages %></span>
-    <% if (page < pages) { %><a href="<%= pageUrl(page + 1) %>">Next</a><% } %></nav><% } %>
-<% } else { %><div class="empty"><h2><%= filters.q ? 'No book like that on this shelf' : 'No books on this shelf right now' %></h2>
-  <% if (filters.q) { %><a class="button" href="/people/<%= person.id %>">See the whole shelf</a><% } %></div><% } %>
+  <% if (pages > 1) { %><nav class="pager" aria-label="<%= t('Pages') %>">
+    <% if (page > 1) { %><a href="<%= pageUrl(page - 1) %>"><%= t('Previous') %></a><% } %><span><%= t('Page {page} of {pages}', { page: number(page), pages: number(pages) }) %></span>
+    <% if (page < pages) { %><a href="<%= pageUrl(page + 1) %>"><%= t('Next') %></a><% } %></nav><% } %>
+<% } else { %><div class="empty"><h2><%= filters.q ? t('No book like that on this shelf') : t('No books on this shelf right now') %></h2>
+  <% if (filters.q) { %><a class="button" href="/people/<%= person.id %>"><%= t('See the whole shelf') %></a><% } %></div><% } %>
 </div>
 <%- include('partials/foot') %>

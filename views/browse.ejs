@@ -1,39 +1,42 @@
 <%- include('partials/head') %>
 <div class="wrap section">
-<h1><%= filters.q ? `Books for “${filters.q}”` : 'Find a book' %></h1>
+<h1><%= filters.q ? t('Books for “{q}”', { q: filters.q }) : t('Find a book') %></h1>
 <form class="filters" action="/books" role="search">
   <div class="search">
-    <label class="hidden" for="q">Book, author, subject or ISBN</label>
-    <input id="q" name="q" type="search" value="<%= filters.q %>" placeholder="Book, author, subject or ISBN" maxlength="100">
-    <button>Search</button>
+    <label class="hidden" for="q"><%= t('Book, author, subject or ISBN') %></label>
+    <input id="q" name="q" type="search" value="<%= filters.q %>" placeholder="<%= t('Book, author, subject or ISBN') %>" maxlength="100">
+    <button><%= t('Search') %></button>
   </div>
   <div class="filter-row">
-    <label>City <input name="city" value="<%= filters.city %>" placeholder="Any" maxlength="60"></label>
-    <label>Category <select name="category" data-autosubmit><option value="">Any</option>
-      <% for (const c of CATEGORIES) { %><option<%= c === filters.category ? ' selected' : '' %>><%= c %></option><% } %></select></label>
-    <label>Language <select name="language" data-autosubmit><option value="">Any</option>
-      <% for (const l of LANGUAGES) { %><option<%= l === filters.language ? ' selected' : '' %>><%= l %></option><% } %></select></label>
-    <label>Sort <select name="sort" data-autosubmit><option value="">Newest first</option><option value="price"<%= filters.sort ? ' selected' : '' %>>Lowest price first</option></select></label>
-    <label class="tick"><input type="checkbox" name="free" value="1" data-autosubmit<%= filters.free ? ' checked' : '' %>> Free only</label>
-    <label class="tick"><input type="checkbox" name="courier" value="1" data-autosubmit<%= filters.courier ? ' checked' : '' %>> Can be couriered</label>
-    <label class="tick"><input type="checkbox" name="exchange" value="1" data-autosubmit<%= filters.exchange ? ' checked' : '' %>> Open to exchange</label>
+    <label><%= t('Country') %> <select name="country" data-autosubmit><option value=""><%= t('Any') %></option>
+      <% for (const [code, label] of countryList) { %><option value="<%= code %>"<%= code === filters.country ? ' selected' : '' %>><%= label %></option><% } %></select></label>
+    <label><%= t('City') %> <input name="city" value="<%= filters.city %>" placeholder="<%= t('Any') %>" maxlength="60"></label>
+    <label><%= t('Category') %> <select name="category" data-autosubmit><option value=""><%= t('Any') %></option>
+      <% for (const c of CATEGORIES) { %><option value="<%= c %>"<%= c === filters.category ? ' selected' : '' %>><%= t(c) %></option><% } %></select></label>
+    <label><%= t('Language') %> <select name="language" data-autosubmit><option value=""><%= t('Any') %></option>
+      <% for (const [value, label] of bookLanguageList) { %><option value="<%= value %>"<%= value === filters.language ? ' selected' : '' %>><%= label %></option><% } %></select></label>
+    <label><%= t('Sort') %> <select name="sort" data-autosubmit><option value=""><%= t('Newest first') %></option><option value="price"<%= filters.sort ? ' selected' : '' %>><%= t('Lowest price first') %></option></select></label>
+    <label class="tick"><input type="checkbox" name="free" value="1" data-autosubmit<%= filters.free ? ' checked' : '' %>> <%= t('Free only') %></label>
+    <label class="tick"><input type="checkbox" name="courier" value="1" data-autosubmit<%= filters.courier ? ' checked' : '' %>> <%= t('Can be posted') %></label>
+    <label class="tick"><input type="checkbox" name="abroad" value="1" data-autosubmit<%= filters.abroad ? ' checked' : '' %>> <%= t('Posts to other countries') %></label>
+    <label class="tick"><input type="checkbox" name="exchange" value="1" data-autosubmit<%= filters.exchange ? ' checked' : '' %>> <%= t('Open to exchange') %></label>
   </div>
 </form>
-<p class="muted"><%= total === 1 ? '1 book' : `${total.toLocaleString('en-IN')} books` %></p>
+<p class="muted"><%= count(total, '{n} book', '{n} books') %></p>
 <% if (books.length) { %>
   <%- include('partials/grid', { books }) %>
   <% if (pages > 1) { %>
-  <nav class="pager" aria-label="Pages">
-    <% if (page > 1) { %><a href="<%= pageUrl(page - 1) %>">Previous</a><% } %>
-    <span>Page <%= page %> of <%= pages %></span>
-    <% if (page < pages) { %><a href="<%= pageUrl(page + 1) %>">Next</a><% } %>
+  <nav class="pager" aria-label="<%= t('Pages') %>">
+    <% if (page > 1) { %><a href="<%= pageUrl(page - 1) %>"><%= t('Previous') %></a><% } %>
+    <span><%= t('Page {page} of {pages}', { page: number(page), pages: number(pages) }) %></span>
+    <% if (page < pages) { %><a href="<%= pageUrl(page + 1) %>"><%= t('Next') %></a><% } %>
   </nav>
   <% } %>
 <% } else { %>
   <div class="empty">
-    <h2>No book like that yet</h2>
-    <p>Try fewer words, a different spelling, or remove the city. New books are added by people like you.</p>
-    <a class="button" href="/books">See all books</a>
+    <h2><%= t('No book like that yet') %></h2>
+    <p><%= t('Try fewer words, a different spelling, or remove a filter. New books are added by people like you.') %></p>
+    <a class="button" href="/books"><%= t('See all books') %></a>
   </div>
 <% } %>
 </div>

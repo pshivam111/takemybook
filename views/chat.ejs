@@ -3,56 +3,56 @@
 <div class="chat-book">
   <%- include('partials/cover', { item: { ...chat, author: '' } }) %>
   <div class="row-main"><h1><%= chat.otherName %></h1>
-    <p class="muted"><% if (chat.status === 'removed') { %><%= chat.title %> (taken down)<% } else { %><a href="/books/<%= chat.book_id %>"><%= chat.title %></a>, <%= priceLabel(chat) %>, <%= chat.city %><% } %></p>
-    <p class="muted"><a href="/people/<%= chat.otherId %>">See <%= chat.otherName %>’s books</a></p>
+    <p class="muted"><% if (chat.status === 'removed') { %><%= t('{title} (taken down)', { title: chat.title }) %><% } else { %><a href="/books/<%= chat.book_id %>"><bdi><%= chat.title %></bdi></a> · <bdi><%= priceLabel(chat) %></bdi> · <bdi><%= place(chat, user) %></bdi><% } %></p>
+    <p class="muted"><a href="/people/<%= chat.otherId %>"><%= t('See books from {name}', { name: chat.otherName }) %></a></p>
     <% if (swapOn) { %>
-    <p>Exchange agreed for <a href="/books/<%= chat.swap_book_id %>"><%= chat.swap_title %></a></p>
+    <p><%- linked('Exchange agreed for [{title}]', [`/books/${chat.swap_book_id}`], { title: chat.swap_title }) %></p>
     <form class="row-actions" method="post" action="/chats/<%= chat.id %>/swap">
-      <button class="link" name="action" value="done">Exchange done</button>
-      <button class="link" name="action" value="cancel">Call it off</button>
+      <button class="link" name="action" value="done"><%= t('Exchange done') %></button>
+      <button class="link" name="action" value="cancel"><%= t('Call it off') %></button>
     </form>
     <% } else if (chat.iAmOwner && chat.status !== 'removed') { %>
     <form class="row-actions" method="post" action="/chats/<%= chat.id %>/book">
       <% const forThem = chat.reserved_chat_id === chat.id; %>
-      <% if (chat.status === 'available' || (chat.status === 'reserved' && !forThem)) { %><button class="link" name="status" value="reserved">Keep it for <%= chat.otherName %></button><% } %>
-      <% if (chat.status !== 'given') { %><button class="link" name="status" value="given">Mark as given</button><% } %>
-      <% if (chat.status !== 'available') { %><button class="link" name="status" value="available">Make available again</button><% } %>
+      <% if (chat.status === 'available' || (chat.status === 'reserved' && !forThem)) { %><button class="link" name="status" value="reserved"><%= t('Keep it for {name}', { name: chat.otherName }) %></button><% } %>
+      <% if (chat.status !== 'given') { %><button class="link" name="status" value="given"><%= t('Mark as given') %></button><% } %>
+      <% if (chat.status !== 'available') { %><button class="link" name="status" value="available"><%= t('Make available again') %></button><% } %>
     </form>
-    <% } else if (chat.status === 'reserved') { %><p class="tag"><%= chat.reserved_chat_id === chat.id ? 'Kept for you' : 'Kept for someone else' %></p>
-    <% } else if (chat.status === 'given') { %><p class="tag"><%= chat.swap_book_id && chat.reserved_chat_id === chat.id ? 'Exchange done' : 'Already given' %></p><% } %>
+    <% } else if (chat.status === 'reserved') { %><p class="tag"><%= chat.reserved_chat_id === chat.id ? t('Kept for you') : t('Kept for someone else') %></p>
+    <% } else if (chat.status === 'given') { %><p class="tag"><%= chat.swap_book_id && chat.reserved_chat_id === chat.id ? t('Exchange done') : t('Already given') %></p><% } %>
   </div>
-  <details class="menu"><summary aria-label="Block or report">⋯</summary><div>
-    <form method="post" action="/chats/<%= chat.id %>/block"<% if (!iBlocked) { %> data-confirm="Block <%= chat.otherName %>? You will not be able to message each other."<% } %>>
-      <% if (iBlocked) { %><input type="hidden" name="undo" value="1"><% } %><button class="link"><%= iBlocked ? 'Unblock' : 'Block' %> <%= chat.otherName %></button></form>
-    <form method="post" action="/chats/<%= chat.id %>/report"><p class="field"><label for="reason">Report <%= chat.otherName %></label><textarea id="reason" name="reason" rows="2" maxlength="500" required placeholder="What happened?"></textarea></p><button class="button plain">Send report</button></form>
+  <details class="menu"><summary aria-label="<%= t('Block or report') %>">⋯</summary><div>
+    <form method="post" action="/chats/<%= chat.id %>/block"<% if (!iBlocked) { %> data-confirm="<%= t('Block {name}? You will not be able to message each other.', { name: chat.otherName }) %>"<% } %>>
+      <% if (iBlocked) { %><input type="hidden" name="undo" value="1"><% } %><button class="link"><%= t(iBlocked ? 'Unblock {name}' : 'Block {name}', { name: chat.otherName }) %></button></form>
+    <form method="post" action="/chats/<%= chat.id %>/report"><p class="field"><label for="reason"><%= t('Report {name}', { name: chat.otherName }) %></label><textarea id="reason" name="reason" rows="2" maxlength="500" required placeholder="<%= t('What happened?') %>"></textarea></p><button class="button plain"><%= t('Send report') %></button></form>
   </div></details>
 </div>
-<% if (reported) { %><p class="note good">Thank you. We will look into it.</p><% } %>
+<% if (reported) { %><p class="note good"><%= t('Thank you. We will look into it.') %></p><% } %>
 <ol class="messages" data-chat="<%= chat.id %>" aria-live="polite">
 <% for (const m of messages) { %>
-  <li class="msg <%= m.kind === 'status' ? 'status' : m.mine ? 'mine' : 'theirs' %>" data-id="<%= m.id %>"><% if (m.offer) { %><strong class="offer"><%= m.offer === 'Free' ? 'Can I have it free?' : `Offer: ${m.offer}` %></strong><% } %><% if (m.swap) { %><strong class="offer"><% if (m.swap.link) { %><a href="<%= m.swap.link %>"><%= m.swap.title %></a><% } else { %><%= m.swap.title %><% } %></strong><span class="pre">in exchange for <%= m.swap.wanted %></span><% } %><% if (m.body) { %><span class="pre"><%= m.body %></span><% } %><% if (m.swap && m.swap.canAgree) { %><form method="post" action="/chats/<%= chat.id %>/swap"><input type="hidden" name="message" value="<%= m.id %>"><button class="button" name="action" value="agree">Agree to exchange</button></form><% } %><time><%= m.time %></time></li>
+  <li class="msg <%= m.kind === 'status' ? 'status' : m.mine ? 'mine' : 'theirs' %>" data-id="<%= m.id %>"><% if (m.offer) { %><strong class="offer"><%= m.offer %></strong><% } %><% if (m.swap) { %><strong class="offer"><% if (m.swap.link) { %><a href="<%= m.swap.link %>"><%= m.swap.title %></a><% } else { %><%= m.swap.title %><% } %></strong><span class="pre"><%= m.swap.note %></span><% } %><% if (m.body) { %><span class="pre" dir="auto"><%= m.body %></span><% } %><% if (m.swap && m.swap.canAgree) { %><form method="post" action="/chats/<%= chat.id %>/swap"><input type="hidden" name="message" value="<%= m.id %>"><button class="button" name="action" value="agree"><%= t('Agree to exchange') %></button></form><% } %><%- when(m.at, 'time') %></li>
 <% } %>
 </ol>
-<% if (blocked) { %><p class="note">You can no longer message each other.</p><% } else { %>
+<% if (blocked) { %><p class="note"><%= t('You can no longer message each other.') %></p><% } else { %>
 <div class="composer">
   <p class="note bad" data-send-error role="alert" hidden></p>
   <form method="post" action="/chats/<%= chat.id %>/messages" data-send>
-    <label class="hidden" for="body">Message</label>
-    <textarea id="body" name="body" rows="1" maxlength="2000" placeholder="Message" required></textarea>
-    <button class="button">Send</button>
+    <label class="hidden" for="body"><%= t('Message') %></label>
+    <textarea dir="auto" id="body" name="body" rows="1" maxlength="2000" placeholder="<%= t('Message') %>" required></textarea>
+    <button class="button"><%= t('Send') %></button>
   </form>
   <% if (chat.status !== 'given' && chat.status !== 'removed') { %>
-  <details class="offer-box"><summary>Offer a price</summary>
+  <details class="offer-box"><summary><%= t('Offer a price') %></summary>
     <form method="post" action="/chats/<%= chat.id %>/messages" data-send><input type="hidden" name="kind" value="offer">
-      <label for="amount">₹</label><input id="amount" name="amount" inputmode="numeric" maxlength="7" required placeholder="Amount"><button class="button plain">Send offer</button></form></details>
+      <label for="amount"><%= chat.currency %></label><input id="amount" name="amount" inputmode="numeric" maxlength="14" required placeholder="<%= t('Amount') %>"><button class="button plain"><%= t('Send offer') %></button></form></details>
   <% if (!swapOn) { %>
-  <details class="offer-box"><summary><%= chat.iAmOwner ? `Ask for one of ${chat.otherName}’s books` : 'Offer an exchange' %></summary>
+  <details class="offer-box"><summary><%= chat.iAmOwner ? t('Ask for a book from {name}', { name: chat.otherName }) : t('Offer an exchange') %></summary>
     <% if (swapBooks.length) { %>
     <form method="post" action="/chats/<%= chat.id %>/messages" data-send><input type="hidden" name="kind" value="swap">
-      <label class="hidden" for="swap_book">Book</label><select id="swap_book" name="swap_book"><% for (const b of swapBooks) { %><option value="<%= b.id %>"><%= b.title %></option><% } %></select>
-      <button class="button plain">Send offer</button></form>
-    <% } else if (chat.iAmOwner) { %><p class="muted"><%= chat.otherName %> has no books listed right now.</p>
-    <% } else { %><p class="muted"><a href="/books/new">List a book</a> first, then offer it here.</p><% } %>
+      <label class="hidden" for="swap_book"><%= t('Book') %></label><select id="swap_book" name="swap_book"><% for (const b of swapBooks) { %><option value="<%= b.id %>"><%= b.title %></option><% } %></select>
+      <button class="button plain"><%= t('Send offer') %></button></form>
+    <% } else if (chat.iAmOwner) { %><p class="muted"><%= t('{name} has no books listed right now.', { name: chat.otherName }) %></p>
+    <% } else { %><p class="muted"><%- linked('[List a book] first, then offer it here.', ['/books/new']) %></p><% } %>
   </details><% } %>
   <% } %>
 </div><% } %>

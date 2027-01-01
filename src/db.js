@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS books (
   category TEXT NOT NULL,
   language TEXT NOT NULL,
   condition TEXT NOT NULL,
-  price INTEGER NOT NULL,                      -- rupees, 0 = free
+  price INTEGER NOT NULL,                      -- whole units of the currency, 0 = free
   handover TEXT NOT NULL,
   courier_cost TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS messages (
   chat_id INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
   sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   kind TEXT NOT NULL,                          -- text | offer | status
-  amount INTEGER,                              -- for offers, rupees, 0 = free
+  amount INTEGER,                              -- for offers, 0 = free
   body TEXT NOT NULL DEFAULT '',
   created_at INTEGER NOT NULL
 );
@@ -92,6 +92,14 @@ const NEW_COLUMNS = [
   ['books', 'wants', "TEXT NOT NULL DEFAULT ''"],       // books the owner would like in exchange
   ['chats', 'swap_book_id', 'INTEGER'],                 // the other book, once an exchange is agreed
   ['messages', 'swap_book_id', 'INTEGER'],              // for messages of kind 'swap'
+  // The site was only for India at first, so that is what older rows mean.
+  ['users', 'country', "TEXT NOT NULL DEFAULT 'IN'"],
+  ['users', 'lang', "TEXT NOT NULL DEFAULT 'en'"],      // for emails
+  ['books', 'country', "TEXT NOT NULL DEFAULT 'IN'"],
+  ['books', 'currency', "TEXT NOT NULL DEFAULT 'INR'"],
+  ['books', 'abroad', 'INTEGER NOT NULL DEFAULT 0'],    // can be posted to other countries
+  ['messages', 'currency', 'TEXT'],                     // for offers; NULL means INR
+  ['messages', 'params', 'TEXT'],                       // for status messages: values for the text, as JSON
 ];
 
 function addColumns(db) {
@@ -100,14 +108,19 @@ function addColumns(db) {
       const exists = db.pragma(`table_info(${table})`).some((c) => c.name === column);
       if (!exists) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
     }
+    db.prepare("UPDATE books SET category = 'School books' WHERE category = 'School & NCERT'").run();
   })();
 }
+
+// For searching: ignores upper and lower case in every script, and accents on Latin, Greek and Cyrillic letters.
+export const fold = (text) => String(text ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export function openDb(dataDir) {
   fs.mkdirSync(path.join(dataDir, 'photos'), { recursive: true });
   const db = new Database(path.join(dataDir, 'takemybook.db'));
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
+  db.function('fold', { deterministic: true }, fold);
   db.exec(SCHEMA);
   addColumns(db);
   return db;

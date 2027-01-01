@@ -1,17 +1,17 @@
 <%- include('partials/head') %>
 <div class="wrap narrow section">
-<div class="section-head"><h1>My books</h1><a class="button" href="/books/new">Give a book</a></div>
-<% if (!books.length) { %><div class="empty"><h2>You have not listed a book yet</h2><p>Pick one from your shelf that you will not read again.</p></div><% } %>
+<div class="section-head"><h1><%= t('My books') %></h1><a class="button" href="/books/new"><%= t('Give a book') %></a></div>
+<% if (!books.length) { %><div class="empty"><h2><%= t('You have not listed a book yet') %></h2><p><%= t('Pick one from your shelf that you will not read again.') %></p></div><% } %>
 <ul class="rows">
 <% for (const book of books) { %>
   <li class="row"><%- include('partials/cover', { item: book }) %>
     <div class="row-main">
-      <a class="row-title" href="/books/<%= book.id %>"><%= book.title %></a>
-      <p class="muted"><%= priceLabel(book) %> · <%= { available: 'Available', reserved: 'Kept for someone', given: 'Given' }[book.status] %> · <a href="/chats"><%= book.requests === 1 ? '1 request' : `${book.requests} requests` %></a></p>
+      <a class="row-title" dir="auto" href="/books/<%= book.id %>"><%= book.title %></a>
+      <p class="muted"><%= priceLabel(book) %> · <%= { available: t('Available'), reserved: t('Kept for someone'), given: t('Given') }[book.status] %> · <a href="/chats"><%= count(book.requests, '{n} request', '{n} requests') %></a></p>
       <div class="row-actions">
-        <a href="/books/<%= book.id %>/edit">Edit<span class="hidden"> <%= book.title %></span></a>
-        <form method="post" action="/books/<%= book.id %>/status"><input type="hidden" name="status" value="<%= book.status === 'available' ? 'given' : 'available' %>"><button class="link"><%= book.status === 'available' ? 'Mark as given' : 'Make available' %></button></form>
-        <form method="post" action="/books/<%= book.id %>/delete" data-confirm="Delete “<%= book.title %>”? This cannot be undone."><button class="link danger">Delete</button></form>
+        <a href="/books/<%= book.id %>/edit"><%= t('Edit') %><span class="hidden"> <%= book.title %></span></a>
+        <form method="post" action="/books/<%= book.id %>/status"><input type="hidden" name="status" value="<%= book.status === 'available' ? 'given' : 'available' %>"><button class="link"><%= book.status === 'available' ? t('Mark as given') : t('Make available again') %></button></form>
+        <form method="post" action="/books/<%= book.id %>/delete" data-confirm="<%= t('Delete “{title}”? This cannot be undone.', { title: book.title }) %>"><button class="link danger"><%= t('Delete') %></button></form>
       </div>
     </div></li>
 <% } %>

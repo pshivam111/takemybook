@@ -1,14 +1,14 @@
 <%- include('partials/head') %>
 <div class="wrap narrow section">
-<h1>Chats</h1>
-<% if (!chats.length) { %><div class="empty"><h2>No chats yet</h2><p>When you ask for a book, or someone asks for yours, the conversation is here.</p><a class="button" href="/books">Find a book</a></div><% } %>
+<h1><%= t('Chats') %></h1>
+<% if (!chats.length) { %><div class="empty"><h2><%= t('No chats yet') %></h2><p><%= t('When you ask for a book, or someone asks for yours, the conversation is here.') %></p><a class="button" href="/books"><%= t('Find a book') %></a></div><% } %>
 <ul class="rows">
 <% for (const c of chats) { %>
   <li><a class="row<%= c.unread ? ' unread' : '' %>" href="/chats/<%= c.id %>"><%- include('partials/cover', { item: { ...c, author: '' } }) %>
-    <span class="row-main"><span class="row-title"><%= c.other_name %><% if (c.unread) { %> <span class="count">New</span><% } %></span>
-      <span class="muted"><%= c.mine ? 'About your book' : 'You asked for' %> <%= c.title %></span>
-      <span class="row-last"><%= c.sender_id === user.id && c.kind !== 'status' ? 'You: ' : '' %><%= c.kind === 'swap' ? `Exchange for ${c.swap_title || 'a book'}${c.body ? `. ${c.body}` : ''}` : c.kind === 'offer' ? `${c.amount ? `Offer of ${rupees(c.amount)}` : 'Asked for it free'}${c.body ? `. ${c.body}` : ''}` : c.body %></span></span>
-    <span class="row-time"><%= formatTime(c.created_at) %></span></a></li>
+    <span class="row-main"><span class="row-title"><%= c.other_name %><% if (c.unread) { %> <span class="count"><%= t('New') %></span><% } %></span>
+      <span class="muted"><%= t(c.mine ? 'About your book {title}' : 'You asked for {title}', { title: c.title }) %></span>
+      <span class="row-last" dir="auto"><%= c.last %></span></span>
+    <span class="row-time"><%- when(c.created_at, 'time') %></span></a></li>
 <% } %>
 </ul></div>
 <%- include('partials/foot') %>

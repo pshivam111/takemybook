@@ -8,15 +8,15 @@ import { fold } from './db.js';
 import { priceTypeOf } from './format.js';
 import { COUNTRIES, CURRENCIES, CURRENCY_OF } from './places.js';
 import { isBlocked } from './chats.js';
-import { booksToOffer, endSwap } from './swaps.js';
+import { booksToOffer, endSwap, noMoney, SWAPS_DONE } from './swaps.js';
 
 const CARD = `
-  SELECT b.*, u.name AS owner_name,
+  SELECT b.*, u.name AS owner_name, u.swaps_only AS owner_swaps_only, u.looking_for AS owner_looking_for,
     (SELECT file FROM photos p WHERE p.book_id = b.id ORDER BY p.id LIMIT 1) AS photo
   FROM books b JOIN users u ON u.id = b.user_id`;
 
 const pick = (value, allowed) => (allowed.includes(value) ? value : '');
-const likeWord = (word) => `%${word.replace(/[\\%_]/g, '\\$&')}%`;
+export const likeWord = (word) => `%${word.replace(/[\\%_]/g, '\\$&')}%`;
 
 // With an owner, searches only that person's shelf. The viewer's own country comes first.
 export function searchBooks(db, query, { owner = null, viewer = null } = {}) {
@@ -140,7 +140,7 @@ export function bookRoutes(app, ctx) {
   app.get('/books/new', needLogin, (req, res) => {
     const swapFor = wantedBook(req.query.swap_for, req.user);
     renderForm(res, 200, {
-      book: null, swapFor, priceType: swapFor ? 'exchange' : 'free',
+      book: null, swapFor, priceType: swapFor || req.user.swaps_only ? 'exchange' : 'free',
       form: {
         city: req.user.city, country: req.user.country, currency: CURRENCY_OF[req.user.country], handover: 'both', courier_cost: 'discuss',
       },
@@ -178,7 +178,7 @@ export function bookRoutes(app, ctx) {
     const more = db.prepare(`${CARD} WHERE b.user_id = ? AND b.id != ? AND b.status = 'available' ORDER BY b.id DESC LIMIT 6`)
       .all(book.user_id, book.id);
     res.render('book', {
-      title: book.title, book, mine, chat, more, photos: photosOf(book.id), justAdded: mine && req.query.new === '1',
+      title: book.title, book, mine, noMoney: noMoney(book), chat, more, photos: photosOf(book.id), justAdded: mine && req.query.new === '1',
       requests: mine ? db.prepare('SELECT COUNT(*) FROM chats WHERE book_id = ?').pluck().get(book.id) : 0,
       blocked: Boolean(req.user && !mine && isBlocked(db, req.user.id, book.user_id)),
       reported: req.query.reported === '1',
@@ -188,7 +188,7 @@ export function bookRoutes(app, ctx) {
 
   // Someone's shelf. People with nothing listed are only shown to those they are chatting with.
   app.get('/people/:id', (req, res, next) => {
-    const person = db.prepare('SELECT id, name, city, country, created_at FROM users WHERE id = ? AND is_banned = 0').get(req.params.id);
+    const person = db.prepare(`SELECT id, name, city, country, created_at, swaps_only, looking_for, ${SWAPS_DONE} AS swaps FROM users u WHERE id = ? AND is_banned = 0`).get(req.params.id);
     if (!person) return next();
     const result = searchBooks(db, { q: req.query.q, page: req.query.page }, { owner: person.id });
     const me = req.user?.id;

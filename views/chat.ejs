@@ -42,9 +42,10 @@
     <button class="button"><%= t('Send') %></button>
   </form>
   <% if (chat.status !== 'given' && chat.status !== 'removed') { %>
+  <% if (!noMoney) { %>
   <details class="offer-box"><summary><%= t('Offer a price') %></summary>
     <form method="post" action="/chats/<%= chat.id %>/messages" data-send><input type="hidden" name="kind" value="offer">
-      <label for="amount"><%= chat.currency %></label><input id="amount" name="amount" inputmode="numeric" maxlength="14" required placeholder="<%= t('Amount') %>"><button class="button plain"><%= t('Send offer') %></button></form></details>
+      <label for="amount"><%= chat.currency %></label><input id="amount" name="amount" inputmode="numeric" maxlength="14" required placeholder="<%= t('Amount') %>"><button class="button plain"><%= t('Send offer') %></button></form></details><% } %>
   <% if (!swapOn) { %>
   <details class="offer-box"><summary><%= chat.iAmOwner ? t('Ask for a book from {name}', { name: chat.otherName }) : t('Offer an exchange') %></summary>
     <% if (swapBooks.length) { %>

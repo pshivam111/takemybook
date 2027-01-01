@@ -1,0 +1,35 @@
+<%- include('partials/head') %>
+<div class="wrap narrow section">
+<h1><%= t('People who exchange') %></h1>
+<p><%= t('Offer one of your books for one of theirs.') %> <a href="/account#exchange"><%= t('Set up your exchange profile') %></a></p>
+<form class="filters" action="/exchange" role="search">
+  <div class="search">
+    <label class="hidden" for="q"><%= t('A book they have or want') %></label>
+    <input id="q" name="q" type="search" value="<%= filters.q %>" placeholder="<%= t('A book they have or want') %>" maxlength="100">
+    <button><%= t('Search') %></button>
+  </div>
+  <div class="filter-row">
+    <label><%= t('Country') %> <select name="country" data-autosubmit><option value=""><%= t('Any') %></option>
+      <% for (const [code, label] of countryList) { %><option value="<%= code %>"<%= code === filters.country ? ' selected' : '' %>><%= label %></option><% } %></select></label>
+    <label><%= t('City') %> <input name="city" value="<%= filters.city %>" placeholder="<%= t('Any') %>" maxlength="60"></label>
+  </div>
+</form>
+<% if (!people.length) { %><div class="empty"><h2><%= t('Nobody here yet') %></h2>
+  <% if (filters.q || filters.city || filters.country) { %><p><%= t('Try fewer words or remove a filter.') %></p><a class="button" href="/exchange"><%= t('See everyone') %></a>
+  <% } else { %><a class="button" href="/books/new"><%= t('Give a book') %></a><% } %></div><% } %>
+<ul class="rows">
+<% for (const p of people) { %>
+  <li class="swapper">
+    <h2><a href="/people/<%= p.id %>"><bdi><%= p.name %></bdi></a></h2>
+    <p class="muted"><bdi><%= place(p, user) %></bdi> · <%= count(p.open_books, '{n} book', '{n} books') %><% if (p.swaps) { %> · <%= count(p.swaps, '{n} exchange done', '{n} exchanges done') %><% } %></p>
+    <% if (p.swaps_only) { %><p class="tag"><%= t('Exchange only') %></p><% } %>
+    <% if (p.looking_for) { %><p><span class="muted"><%= t('Looking for') %>:</span> <bdi><%= p.looking_for %></bdi></p><% } %>
+    <div class="swapper-books"><% for (const book of p.books) { %><a href="/books/<%= book.id %>" aria-label="<%= book.title %>"><%- include('partials/cover', { item: book }) %></a><% } %></div>
+  </li>
+<% } %>
+</ul>
+<% if (pages > 1) { %><nav class="pager" aria-label="<%= t('Pages') %>">
+  <% if (page > 1) { %><a href="<%= pageUrl(page - 1) %>"><%= t('Previous') %></a><% } %><span><%= t('Page {page} of {pages}', { page: number(page), pages: number(pages) }) %></span>
+  <% if (page < pages) { %><a href="<%= pageUrl(page + 1) %>"><%= t('Next') %></a><% } %></nav><% } %>
+</div>
+<%- include('partials/foot') %>

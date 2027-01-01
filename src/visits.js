@@ -9,7 +9,7 @@ const TIME_ZONE = 'Asia/Kolkata'; // when a new day starts in the counts
 const BOTS = /bot|crawl|spider|slurp|preview|scan|monitor|headless|lighthouse|python|curl|wget|facebookexternalhit/i;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PAGES = {
-  '/': 'Home page', '/books': 'Find a book', '/books/new': 'Give a book', '/signup': 'Create account', '/login': 'Log in',
+  '/': 'Home page', '/books': 'Find a book', '/books/new': 'Give a book', '/exchange': 'People who exchange', '/signup': 'Create account', '/login': 'Log in',
   '/safety': 'Stay safe', '/privacy': 'Privacy', '/my-books': 'My books', '/chats': 'Chats', '/account': 'Account',
 };
 

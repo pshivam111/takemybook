@@ -314,7 +314,6 @@
  "What we never do": "我们从不做的事",
  "We do not sell your data, show ads or track you.": "我们不出售您的数据，不展示广告，也不跟踪您。",
  "What we keep": "我们保存的信息",
- "Your name, city and country. Anyone can see them once you list a book, and so can the people you chat with.": "您的名字、城市和国家或地区。您登记图书后，任何人都可以看到；与您聊天的人也可以看到。",
  "Your email. Other people never see it, only the person who runs the site. We use it to log you in and to write to you about your account and messages.": "您的邮箱。其他人永远看不到，只有网站管理者可以看到。我们用它让您登录，并就账号和消息与您联系。",
  "Your password. It is stored scrambled, so nobody can read it, not even us.": "您的密码。它以打乱的形式保存，没有人能读取，我们也不能。",
  "Your books and their photos. Anyone can see them. We remove hidden details, such as the location, from photos.": "您的书及其照片。任何人都可以看到。我们会去掉照片中的隐藏信息，例如拍摄地点。",
@@ -338,5 +337,29 @@
  "Questions about your data? Write to [{email}].": "对您的数据有疑问？请写信至 [{email}]。",
  "Last updated: {date}": "最后更新：{date}",
  "You must be 18 or older. [How we use your data]": "您必须年满 18 岁。[我们如何使用您的数据]",
- "Your IP address, only to keep the site safe and count visits.": "您的 IP 地址，仅用于保障网站安全和统计访问量。"
+ "Your IP address, only to keep the site safe and count visits.": "您的 IP 地址，仅用于保障网站安全和统计访问量。",
+ "This person only exchanges books, so you cannot offer money.": "此人只交换图书，因此您不能出价。",
+ "People who exchange": "愿意换书的人",
+ "Exchange profile": "交换资料",
+ "I only exchange books": "我只交换图书",
+ "New books you list are set to exchange, and nobody can offer you money for them.": "您新登记的书将设为交换，别人不能为它们出价。",
+ "Books I’m looking for": "我想找的书",
+ "Anyone can see this on your profile once you list a book.": "您登记图书后，任何人都可以在您的资料页看到这些内容。",
+ "Save profile": "保存资料页",
+ "Set all these books to exchange only? Their prices will be removed.": "要把这些书全部设为仅限交换吗？它们的价格将被移除。",
+ "Some of your books are still free or have a price.": "您有些书仍是免费或标有价格。",
+ "Set them all to exchange": "全部设为交换",
+ "See your profile": "查看您的资料页",
+ "Offer one of your books for one of theirs.": "用您的一本书换对方的一本。",
+ "Set up your exchange profile": "设置您的交换资料",
+ "A book they have or want": "对方拥有或想要的书",
+ "Nobody here yet": "这里还没有人",
+ "Try fewer words or remove a filter.": "试试减少关键词，或去掉一个筛选条件。",
+ "See everyone": "查看所有人",
+ "Exchange only": "仅限交换",
+ "Looking for": "想找",
+ "Your name, city, country and the books you are looking for. Anyone can see them once you list a book, and so can the people you chat with.": "您的名字、城市、国家或地区，以及您想找的书。您登记图书后，任何人都可以看到；与您聊天的人也可以看到。",
+ "{n} exchanges done": {
+  "other": "已完成 {n} 次交换"
+ }
 }

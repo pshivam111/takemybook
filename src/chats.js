@@ -3,7 +3,7 @@ import { needLogin } from './auth.js';
 import { amount, block, limiter } from './forms.js';
 import { getLocale } from './i18n.js';
 import {
-  addStatus, agreeSwap, booksToOffer, endSwap, finishSwap, swapIsOn,
+  addStatus, agreeSwap, booksToOffer, endSwap, finishSwap, noMoney, swapIsOn,
 } from './swaps.js';
 
 export const isBlocked = (db, a, b) => Boolean(db.prepare(`
@@ -21,7 +21,7 @@ export function chatRoutes(app, ctx) {
 
   const loadChat = (req, res, next) => {
     const chat = db.prepare(`
-      SELECT c.*, b.title, b.price, b.currency, b.exchange, b.country, b.status, x.title AS swap_title, b.reserved_chat_id, b.city, b.handover, o.name AS owner_name, t.name AS taker_name,
+      SELECT c.*, b.title, b.price, b.currency, b.exchange, b.country, b.status, x.title AS swap_title, b.reserved_chat_id, b.city, b.handover, o.name AS owner_name, o.swaps_only AS owner_swaps_only, t.name AS taker_name,
         (SELECT file FROM photos p WHERE p.book_id = b.id ORDER BY p.id LIMIT 1) AS photo
       FROM chats c JOIN books b ON b.id = c.book_id JOIN users o ON o.id = c.owner_id JOIN users t ON t.id = c.taker_id
         LEFT JOIN books x ON x.id = c.swap_book_id
@@ -82,14 +82,15 @@ export function chatRoutes(app, ctx) {
   };
 
   // Reads a message, a price offer or an exchange offer from a form. Returns null when there is nothing to send.
-  const readMessage = (body, takerId, { t, number }) => {
+  const readMessage = (body, book, takerId, { t, number }) => {
     const text = block(body.body, 2000);
     if (body.kind === 'swap') {
-      const book = db.prepare("SELECT id FROM books WHERE id = ? AND user_id = ? AND status = 'available'")
+      const offered = db.prepare("SELECT id FROM books WHERE id = ? AND user_id = ? AND status = 'available'")
         .get(String(body.swap_book), takerId);
-      return book ? { kind: 'swap', swapBook: book.id, body: text } : { error: t('Choose a book that is still available.') };
+      return offered ? { kind: 'swap', swapBook: offered.id, body: text } : { error: t('Choose a book that is still available.') };
     }
     if (body.kind === 'offer') {
+      if (noMoney(book)) return { error: t('This person only exchanges books, so you cannot offer money.') };
       const value = amount(body.amount, MAX_PRICE);
       return value === null
         ? { error: t('Enter a whole amount from 0 (free) to {max}, without decimals.', { max: number(MAX_PRICE) }) }
@@ -100,7 +101,7 @@ export function chatRoutes(app, ctx) {
 
   app.post('/books/:id/request', needLogin, newRequests, (req, res, next) => {
     const book = db.prepare(`
-      SELECT b.* FROM books b JOIN users u ON u.id = b.user_id
+      SELECT b.*, u.swaps_only AS owner_swaps_only FROM books b JOIN users u ON u.id = b.user_id
       WHERE b.id = ? AND b.status IN ('available', 'reserved') AND u.is_banned = 0`).get(req.params.id);
     if (!book || book.user_id === req.user.id) return next();
     const stop = (text) => res.status(400).render('message', { title: req.t('Request not sent'), text });
@@ -110,7 +111,7 @@ export function chatRoutes(app, ctx) {
     else if (input.want === 'free') input = { ...input, kind: 'offer', amount: 0 };
     else if (input.want === 'swap') input = { ...input, kind: 'swap' };
     else if (input.want === 'offer') input = { ...input, kind: 'offer' };
-    const message = readMessage(input, req.user.id, req.locale);
+    const message = readMessage(input, book, req.user.id, req.locale);
     if (message.error) return stop(message.error);
 
     db.prepare('INSERT OR IGNORE INTO chats (book_id, owner_id, taker_id) VALUES (?, ?, ?)').run(book.id, book.user_id, req.user.id);
@@ -151,7 +152,7 @@ export function chatRoutes(app, ctx) {
     res.locals.unread = unreadCount(db, req.user.id);
     res.render('chat', {
       title: `${chat.otherName}, ${chat.title}`, chat, messages: messages.map(forClient(req.user.id, chat, req.locale)),
-      swapOn: swapIsOn(chat), swapBooks: booksToOffer(db, chat.taker_id),
+      swapOn: swapIsOn(chat), noMoney: noMoney(chat), swapBooks: booksToOffer(db, chat.taker_id),
       blocked: isBlocked(db, req.user.id, chat.otherId),
       iBlocked: Boolean(db.prepare('SELECT 1 FROM blocks WHERE blocker_id = ? AND blocked_id = ?').get(req.user.id, chat.otherId)),
       reported: req.query.reported === '1',
@@ -168,7 +169,7 @@ export function chatRoutes(app, ctx) {
     const { chat } = req;
     const json = req.get('accept') === 'application/json';
     const message = isBlocked(db, req.user.id, chat.otherId)
-      ? { error: req.t('You can no longer message each other.') } : readMessage(req.body, chat.taker_id, req.locale);
+      ? { error: req.t('You can no longer message each other.') } : readMessage(req.body, chat, chat.taker_id, req.locale);
     if (message.error) {
       return json ? res.status(400).json({ error: message.error })
         : res.status(400).render('message', { title: req.t('Message not sent'), text: message.error });

@@ -9,6 +9,15 @@
     <% for (const [code, label] of countryList) { %><option value="<%= code %>"<%= code === user.country ? ' selected' : '' %>><%= label %></option><% } %></select></p>
   <p class="hint"><%= t('You log in with {email}.', { email: user.email }) %></p>
   <button class="button"><%= t('Save details') %></button></form>
+<section class="exchange-profile" id="exchange"><h2><%= t('Exchange profile') %></h2>
+<form method="post" action="/account/exchange">
+  <label class="tick"><input type="checkbox" name="swaps_only" value="1"<%= user.swaps_only ? ' checked' : '' %>> <%= t('I only exchange books') %></label>
+  <p class="hint"><%= t('New books you list are set to exchange, and nobody can offer you money for them.') %></p>
+  <p class="field"><label for="looking_for"><%= t('Books I’m looking for') %> <span><%= t('optional') %></span></label><textarea dir="auto" id="looking_for" name="looking_for" rows="2" maxlength="300" placeholder="<%= t('A title, an author or a subject') %>"><%= user.looking_for %></textarea></p>
+  <p class="hint"><%= t('Anyone can see this on your profile once you list a book.') %></p>
+  <button class="button"><%= t('Save profile') %></button></form>
+<% if (notExchange) { %><form class="note" method="post" action="/account/exchange-books" data-confirm="<%= t('Set all these books to exchange only? Their prices will be removed.') %>"><p><%= t('Some of your books are still free or have a price.') %></p><button class="button plain"><%= t('Set them all to exchange') %></button></form><% } %>
+<p><a href="/people/<%= user.id %>"><%= t('See your profile') %></a></p></section>
 <form method="post" action="/logout"><button class="button plain"><%= t('Log out') %></button></form>
 <details class="section"><summary><%= t('Delete my account') %></summary>
   <form method="post" action="/account/delete" data-confirm="<%= t('Delete your account for good?') %>"><p><%= t('This deletes your books, photos and chats, for you and for the people you chatted with. It cannot be undone.') %></p>

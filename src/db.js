@@ -116,6 +116,9 @@ const NEW_COLUMNS = [
   ['books', 'currency', "TEXT NOT NULL DEFAULT 'INR'"],
   ['books', 'abroad', 'INTEGER NOT NULL DEFAULT 0'],    // can be posted to other countries
   ['messages', 'currency', 'TEXT'],                     // for offers; NULL means INR
+  ['users', 'swaps_only', 'INTEGER NOT NULL DEFAULT 0'],  // only exchanges books: no money offers
+  ['users', 'looking_for', "TEXT NOT NULL DEFAULT ''"],   // shown on their profile
+  ['chats', 'swapped', 'INTEGER NOT NULL DEFAULT 0'],     // 1 once the exchange is done
   ['messages', 'params', 'TEXT'],                       // for status messages: values for the text, as JSON
 ];
 
@@ -123,7 +126,12 @@ function addColumns(db) {
   db.transaction(() => {
     for (const [table, column, type] of NEW_COLUMNS) {
       const exists = db.pragma(`table_info(${table})`).some((c) => c.name === column);
-      if (!exists) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+      if (exists) continue;
+      db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+      if (column === 'swapped') { // exchanges finished before this was recorded
+        db.exec(`UPDATE chats SET swapped = 1 WHERE swap_book_id IS NOT NULL AND EXISTS (
+          SELECT 1 FROM books b WHERE b.id = chats.book_id AND b.status = 'given' AND b.reserved_chat_id = chats.id)`);
+      }
     }
     db.prepare("UPDATE books SET category = 'School books' WHERE category = 'School & NCERT'").run();
   })();

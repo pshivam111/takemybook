@@ -36,7 +36,7 @@ export function readCookie(req, wanted = COOKIE) {
 
 export function loadUser({ db }) {
   const find = db.prepare(`
-    SELECT u.id, u.name, u.email, u.city, u.country, u.lang, u.is_admin FROM sessions s JOIN users u ON u.id = s.user_id
+    SELECT u.id, u.name, u.email, u.city, u.country, u.lang, u.is_admin, u.swaps_only, u.looking_for FROM sessions s JOIN users u ON u.id = s.user_id
     WHERE s.token_hash = ? AND s.expires_at > ? AND u.is_banned = 0`);
   return (req, res, next) => {
     const token = readCookie(req);
@@ -181,7 +181,11 @@ export function authRoutes(app, ctx) {
   });
 
   const showAccount = (res, status, extra) =>
-    res.status(status).render('account', { title: res.locals.t('Account'), saved: false, error: null, ...extra });
+    res.status(status).render('account', {
+      title: res.locals.t('Account'), saved: false, error: null, ...extra,
+      notExchange: res.locals.user.swaps_only
+        ? db.prepare("SELECT COUNT(*) FROM books WHERE user_id = ? AND status = 'available' AND exchange != 'only'").pluck().get(res.locals.user.id) : 0,
+    });
 
   app.get('/account', needLogin, (req, res) => showAccount(res, 200, { saved: req.query.saved === '1' }));
 

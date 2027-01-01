@@ -22,6 +22,7 @@
     <label class="tick"><input type="checkbox" name="exchange" value="1" data-autosubmit<%= filters.exchange ? ' checked' : '' %>> <%= t('Open to exchange') %></label>
   </div>
 </form>
+<% if (filters.exchange) { %><p><a href="/exchange"><%= t('People who exchange') %></a></p><% } %>
 <p class="muted"><%= count(total, '{n} book', '{n} books') %></p>
 <% if (books.length) { %>
   <%- include('partials/grid', { books }) %>

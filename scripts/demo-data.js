@@ -36,4 +36,5 @@ for (const [who, title, author, category, language, condition, price, handover, 
 }
 db.prepare("UPDATE books SET exchange = 'also', wants = 'Any R. K. Narayan or Ruskin Bond' WHERE title = 'मधुशाला'").run();
 db.prepare("UPDATE books SET exchange = 'only', price = 0, wants = 'Marathi novels' WHERE title = 'Malgudi Days'").run();
+db.prepare("UPDATE users SET swaps_only = 1, looking_for = 'Marathi novels, Agatha Christie' WHERE name = 'Asha (demo)'").run();
 console.log(`Added ${books.length} demo books. Log in as asha@example.com with the password demo-password.`);

@@ -10,6 +10,7 @@ import { openDb } from './db.js';
 import { createMailer } from './mail.js';
 import { authRoutes, loadUser, readCookie } from './auth.js';
 import { bookRoutes } from './books.js';
+import { exchangeRoutes } from './exchangers.js';
 import { chatRoutes, unreadCount } from './chats.js';
 import { adminRoutes } from './admin.js';
 import * as format from './format.js';
@@ -127,7 +128,7 @@ export function createApp({
     const ids = db.prepare(
       "SELECT id FROM books WHERE status = 'available' ORDER BY id DESC LIMIT 40000",
     ).pluck().all();
-    const urls = ['/', '/books', '/safety', '/privacy', ...ids.map((id) => `/books/${id}`)];
+    const urls = ['/', '/books', '/exchange', '/safety', '/privacy', ...ids.map((id) => `/books/${id}`)];
     res.type('application/xml').send(
       `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${
         urls.map((u) => `<url><loc>${ctx.baseUrl}${u}</loc></url>`).join('')}</urlset>`,
@@ -142,6 +143,7 @@ export function createApp({
   visitRoutes(app, ctx);
   authRoutes(app, ctx);
   bookRoutes(app, ctx);
+  exchangeRoutes(app, ctx);
   chatRoutes(app, ctx);
   adminRoutes(app, ctx);
 

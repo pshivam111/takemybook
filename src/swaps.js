@@ -2,10 +2,16 @@
 // Once agreed, both books are reserved for that chat and chats.swap_book_id holds the offered one.
 const HELD = "status = 'reserved' AND reserved_chat_id = ?";
 
+// Exchanges someone has finished, as the owner of either book.
+export const SWAPS_DONE = '(SELECT COUNT(*) FROM chats c WHERE c.swapped = 1 AND (c.owner_id = u.id OR c.taker_id = u.id))';
+
 // The text is stored in English with its values, and each person reads it in their own language.
 export const addStatus = (db, chatId, senderId, body, params = {}) =>
   db.prepare("INSERT INTO messages (chat_id, sender_id, kind, body, params, created_at) VALUES (?, ?, 'status', ?, ?, ?)")
     .run(chatId, senderId, body, JSON.stringify(params), Date.now());
+
+// Someone who only exchanges cannot be offered money for their exchange-only books.
+export const noMoney = (book) => Boolean(book.owner_swaps_only && book.exchange === 'only');
 
 export const swapIsOn = (chat) =>
   Boolean(chat.swap_book_id && chat.status === 'reserved' && chat.reserved_chat_id === chat.id);
@@ -32,6 +38,7 @@ export function agreeSwap(db, chat, messageId, user) {
 
 export function finishSwap(db, chat) {
   db.prepare(`UPDATE books SET status = 'given' WHERE id IN (?, ?) AND ${HELD}`).run(chat.book_id, chat.swap_book_id, chat.id);
+  db.prepare('UPDATE chats SET swapped = 1 WHERE id = ?').run(chat.id);
 }
 
 // Call before a book stops being held. Frees the other book too, and says so in the chat.

@@ -139,6 +139,11 @@ summary { cursor: pointer; }
 .chart line { stroke: var(--line); vector-effect: non-scaling-stroke; } .chart .bar { fill: #1d5c8c; } .chart .hit { fill: transparent; } .chart .on .hit { fill: #dfe5ee; } .chart .on .bar { fill: var(--ink); }
 .chart details { margin-top: 10px; } .chart-table { max-height: 300px; overflow: auto; margin-top: 8px; }
 table { border-collapse: collapse; width: 100%; } tr > * { padding: 7px 0; text-align: start; font-weight: 400; border-top: 1px solid var(--line); overflow-wrap: anywhere; } thead tr > * { color: var(--soft); border-top: 0; } tr > * + * { text-align: end; padding-inline-start: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; } .numbers { margin-bottom: 28px; }
+.swapper { padding: 20px 0; } .swapper h2 { margin-bottom: 2px; } .swapper p { margin-bottom: 8px; } .swapper .tag, .section > .tag { margin-bottom: 12px; }
+.swapper-books { display: grid; grid-template-columns: repeat(4, minmax(0, 92px)); gap: 10px; margin-top: 12px; } .swapper-books a { display: block; text-decoration: none; }
+.swapper-books .cover-made { padding: 9px 6px 6px 13px; box-shadow: inset 5px 0 0 rgb(0 0 0 / .18); } .swapper-books .cover-made b { font-size: .88rem; line-height: 1.2; } .swapper-books .cover-made i { display: none; }
+.looking { background: #fff; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px; max-width: 640px; } .looking h2 { font-size: 1.15rem; margin-bottom: 4px; } .looking p { margin: 0; overflow-wrap: anywhere; }
+.exchange-profile { border-top: 1px solid var(--line); padding-top: 24px; margin-bottom: 8px; } .exchange-profile h2 { margin-bottom: 8px; }
 .people-head { margin-top: 40px; } .email { overflow-wrap: anywhere; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 4px 20px; } .row-actions > *, .row-actions .link { padding-block: 4px; } .row-actions form { padding: 0; }
 

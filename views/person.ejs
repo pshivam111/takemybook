@@ -1,7 +1,10 @@
 <%- include('partials/head') %>
 <div class="wrap section">
 <h1><%= user && user.id === person.id ? t('Your shelf') : t('Books from {name}', { name: person.name }) %></h1>
-<p class="muted"><%= place(person, user) %> · <%- t('Joined {date}', { date: when(person.created_at) }) %></p>
+<p class="muted"><%= place(person, user) %> · <%- t('Joined {date}', { date: when(person.created_at) }) %><% if (person.swaps) { %> · <%= count(person.swaps, '{n} exchange done', '{n} exchanges done') %><% } %></p>
+<% if (person.swaps_only) { %><p class="tag"><%= t('Exchange only') %></p><% } %>
+<% if (person.looking_for) { %><div class="looking"><h2><%= t('Looking for') %></h2><p dir="auto"><%= person.looking_for %></p></div><% } %>
+<% if (user && user.id === person.id) { %><p><a href="/account#exchange"><%= t('Set up your exchange profile') %></a></p><% } %>
 <form class="search filters" action="/people/<%= person.id %>" role="search">
   <label class="hidden" for="q"><%= t('Search this shelf') %></label>
   <input id="q" name="q" type="search" value="<%= filters.q %>" placeholder="<%= t('Search this shelf') %>" maxlength="100"><button><%= t('Search') %></button>

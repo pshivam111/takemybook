@@ -19,7 +19,7 @@
       <% if (book.status === 'given') { %><span class="tag"><%= t('Already given') %></span><% } %></p>
     <% if (book.description) { %><p class="pre" dir="auto"><%= book.description %></p><% } %>
     <dl class="facts">
-      <% if (book.wants) { %><div><dt><%= t('Would like') %></dt><dd dir="auto"><%= book.wants %></dd></div><% } %>
+      <% const wants = book.wants || (book.exchange !== 'no' && book.owner_looking_for); if (wants) { %><div><dt><%= t('Would like') %></dt><dd dir="auto"><%= wants %></dd></div><% } %>
       <div><dt><%= t('Condition') %></dt><dd><%= t(CONDITIONS[book.condition]) %></dd></div>
       <div><dt><%= t('Language') %></dt><dd><%= bookLanguage(book.language) %></dd></div>
       <div><dt><%= t('Category') %></dt><dd><%= t(book.category) %></dd></div>
@@ -54,21 +54,24 @@
           <% if (canSwap && !myBooks.length) { %>
           <p class="note"><%- linked('To offer an exchange, [list a book you have] first. You will come straight back here.', [`/books/new?swap_for=${book.id}`]) %></p>
           <% } %>
+          <% if (noMoney) { %><% if (myBooks.length) { %><input type="hidden" name="want" value="swap"><% } %><% } %>
           <% if (book.price || canSwap) { %>
+          <% if (!noMoney) { %>
           <fieldset class="choices"><legend class="hidden"><%= t('What would you like to offer?') %></legend>
             <% if (canSwap && myBooks.length) { %><label><input type="radio" name="want" value="swap"<%= swapFirst ? ' checked' : '' %>> <span><%= t('I’ll exchange one of my books') %></span></label><% } %>
             <% if (!only) { %><label><input type="radio" name="want" value="asking"<%= swapFirst ? '' : ' checked' %>> <span><%= t('I’ll pay {price}', { price: money(book.price, book.currency) }) %></span></label><% } %>
             <label><input type="radio" name="want" value="offer"<%= only && !myBooks.length ? ' checked' : '' %>> <span><%= only ? t('I’ll offer a price instead') : t('I’ll offer another price') %></span></label>
             <% if (!only) { %><label><input type="radio" name="want" value="free"> <span><%= t('I’d like it free') %></span></label><% } %>
           </fieldset>
+          <% } %>
           <% if (canSwap && myBooks.length) { %>
           <p class="field" data-show-when="want=swap" data-needed><label for="swap_book"><%= t('Your book') %></label><select id="swap_book" name="swap_book">
             <% for (const b of myBooks) { %><option value="<%= b.id %>"<%= b.id === offer ? ' selected' : '' %>><%= b.title %></option><% } %></select></p>
           <% } %>
-          <p class="field" data-show-when="want=offer" data-needed><label for="amount"><%= t('Your offer in {currency}', { currency: book.currency }) %></label><input id="amount" name="amount" inputmode="numeric" maxlength="14"></p>
+          <% if (!noMoney) { %><p class="field" data-show-when="want=offer" data-needed><label for="amount"><%= t('Your offer in {currency}', { currency: book.currency }) %></label><input id="amount" name="amount" inputmode="numeric" maxlength="14"></p><% } %>
           <% } else { %><input type="hidden" name="want" value="asking"><% } %>
           <p class="field"><label for="body"><%= t('Message') %></label>
-            <textarea dir="auto" id="body" name="body" rows="3" maxlength="2000" placeholder="<%= t('Where you are, and if you need it posted') %>"></textarea></p>
+            <textarea dir="auto" id="body" name="body" rows="3" maxlength="2000"<%= noMoney && !myBooks.length ? ' required' : '' %> placeholder="<%= t('Where you are, and if you need it posted') %>"></textarea></p>
           <button class="button"><%= t('Send request') %></button>
         </form>
       <% } %>

@@ -70,7 +70,7 @@ const photo = () => sharp({ create: { width: 3000, height: 2000, channels: 3, ba
 
 test('every public page opens, including with an empty shelf', async () => {
   const v = new Visitor();
-  for (const url of ['/', '/books', '/login', '/signup', '/forgot', '/safety', '/privacy', '/robots.txt', '/sitemap.xml', '/static/style.css', '/fonts/mukta/mukta-latin-400-normal.woff2']) {
+  for (const url of ['/', '/books', '/login', '/signup', '/forgot', '/safety', '/privacy', '/exchange', '/robots.txt', '/sitemap.xml', '/static/style.css', '/fonts/mukta/mukta-latin-400-normal.woff2']) {
     assert.equal((await v.go(url)).status, 200, url);
   }
   assert.equal((await v.go('/nope')).status, 404);
@@ -352,7 +352,7 @@ test('pages open in every language, and the choice is kept', async () => {
   const { id } = await v.list({ title: 'Kokoro', price_type: 'either', price: '5' });
   for (const lang of Object.keys(UI_LANGUAGES)) {
     const headers = { 'accept-language': lang };
-    for (const url of ['/', '/books', `/books/${id}`, '/signup', '/login', '/forgot', '/safety', '/privacy', '/nope']) {
+    for (const url of ['/', '/books', `/books/${id}`, '/signup', '/login', '/forgot', '/safety', '/privacy', '/exchange?q=a', '/nope']) {
       const { text } = await new Visitor().go(url, { headers });
       assert.match(text, new RegExp(`<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"`), url);
       assert.doesNotMatch(text, /undefined|\[object/, `${lang} ${url}`);
@@ -413,16 +413,20 @@ test('amounts are read safely in every style', () => {
 test('a database from when the site was only for India still works', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tmb-old-'));
   const old = openDb(dir);
-  for (const [table, column] of [['users', 'country'], ['users', 'lang'], ['books', 'country'], ['books', 'currency'], ['books', 'abroad'], ['messages', 'currency'], ['messages', 'params']]) {
+  for (const [table, column] of [['users', 'country'], ['users', 'lang'], ['books', 'country'], ['books', 'currency'], ['books', 'abroad'], ['messages', 'currency'], ['messages', 'params'], ['users', 'swaps_only'], ['users', 'looking_for'], ['chats', 'swapped']]) {
     old.exec(`ALTER TABLE ${table} DROP COLUMN ${column}`);
   }
   old.exec(`INSERT INTO users (name, email, password, city, created_at) VALUES ('A', 'a@example.com', 'x', 'Pune', 1);
     INSERT INTO books (user_id, title, category, language, condition, price, handover, courier_cost, city, created_at)
-    VALUES (1, 'B', 'School & NCERT', 'Hindi', 'good', 50, 'both', 'discuss', 'Pune', 1)`);
+    VALUES (1, 'B', 'School & NCERT', 'Hindi', 'good', 50, 'both', 'discuss', 'Pune', 1);
+    INSERT INTO users (name, email, password, city, created_at) VALUES ('C', 'c@example.com', 'x', 'Pune', 1);
+    INSERT INTO chats (book_id, owner_id, taker_id, swap_book_id) VALUES (1, 1, 2, 1);
+    UPDATE books SET status = 'given', reserved_chat_id = 1`);
   old.close();
   const db = openDb(dir);
   const book = db.prepare('SELECT price, currency, country, category FROM books').get();
   assert.deepEqual(book, { price: 50, currency: 'INR', country: 'IN', category: 'School books' });
+  assert.equal(db.prepare('SELECT swapped FROM chats').pluck().get(), 1, 'finished exchanges are still counted');
   assert.deepEqual(db.prepare('SELECT country, lang FROM users').get(), { country: 'IN', lang: 'en' });
   db.close();
   fs.rmSync(dir, { recursive: true });
@@ -490,4 +494,57 @@ test('the graph covers every day, week or month from the first to the last', () 
     assert.deepEqual([chart.unit, chart.bars.length], [unit, count], last);
     assert.ok(chart.top >= Math.max(...chart.bars.map((b) => b.value)) && Number.isInteger(chart.top / 2));
   }
+});
+
+test('an exchange-only profile: no money offers, a wish list, and a place among people who exchange', async () => {
+  const { db } = app.locals;
+  const esha = await Visitor.join('Esha', { city: 'Nashik' });
+  const farid = await Visitor.join('Farid', { city: 'Nashik' });
+  const gita = await Visitor.join('Gita', { city: 'Oslo', country: 'NO' });
+  const idOf = (v) => db.prepare('SELECT id FROM users WHERE email = ?').pluck().get(v.email);
+  const people = async (v, query = '') => [...(await v.go(`/exchange?${query}`)).text.matchAll(/<h2><a href="\/people\/(\d+)"/g)].map((m) => Number(m[1]));
+
+  const { id: priced } = await esha.list({ title: 'Priced before', price_type: 'price', price: '90' });
+  assert.ok(!(await people(farid)).includes(idOf(esha)), 'only people with a book open to exchange');
+  assert.match((await esha.go('/books/new')).text, /value="free" checked/);
+  await esha.go('/account/exchange', { form: { swaps_only: '1', looking_for: 'Byomkesh  Bakshi <b>' } });
+  assert.match((await esha.go('/books/new')).text, /value="exchange" checked/);
+  assert.match((await esha.go('/account')).text, /action="\/account\/exchange-books"/);
+  assert.match((await farid.go(`/books/${priced}`)).text, /I’ll pay ₹90/, 'a price stays until the owner changes it');
+  await esha.go('/account/exchange-books', { form: { x: 1 } });
+  assert.deepEqual(db.prepare('SELECT price, exchange FROM books WHERE id = ?').get(priced), { price: 0, exchange: 'only' });
+  assert.doesNotMatch((await esha.go('/account')).text, /action="\/account\/exchange-books"/);
+
+  // Without a book of their own, people can only write. With one, they can only offer that.
+  const bare = (await farid.go(`/books/${priced}`)).text;
+  assert.match(bare, /list a book you have/);
+  assert.match(bare, /Byomkesh Bakshi &lt;b&gt;/);
+  assert.doesNotMatch(bare, /name="amount"|offer a price|name="want"/);
+  const { id: mine } = await farid.list({ title: 'Farid book', price_type: 'exchange', wants: 'Cookery' });
+  assert.match((await farid.go(`/books/${priced}`)).text, /type="hidden" name="want" value="swap"/);
+  for (const want of ['offer', 'free']) {
+    const refused = await farid.go(`/books/${priced}/request`, { form: { want, amount: '50' } });
+    assert.equal(refused.status, 400);
+    assert.match(refused.text, /only exchanges books/);
+  }
+  const chat = (await farid.go(`/books/${priced}/request`, { form: { want: 'swap', swap_book: mine } })).to;
+  assert.doesNotMatch((await farid.go(chat)).text, /Offer a price/);
+  assert.equal((await farid.go(`${chat}/messages`, { form: { kind: 'offer', amount: '5' } })).status, 400);
+
+  // The list: search covers what people have and want; the nearest come first.
+  await gita.list({ title: 'Gita book', price_type: 'exchange', city: 'Oslo', country: 'NO' });
+  assert.ok((await people(gita)).indexOf(idOf(gita)) === 0);
+  assert.deepEqual((await people(farid)).slice(0, 2), [idOf(esha), idOf(farid)]);
+  assert.deepEqual(await people(farid, 'q=byomkesh'), [idOf(esha)]);
+  assert.deepEqual(await people(farid, 'q=cookery'), [idOf(farid)]);
+  assert.deepEqual(await people(farid, 'country=NO'), [idOf(gita)]);
+
+  const message = db.prepare('SELECT MAX(id) FROM messages').pluck().get();
+  await esha.go(`${chat}/swap`, { form: { action: 'agree', message } });
+  assert.doesNotMatch((await farid.go(chat)).text, /exchanges? done</);
+  await farid.go(`${chat}/swap`, { form: { action: 'done' } });
+  await esha.list({ title: 'Next', price_type: 'exchange' });
+  assert.match((await farid.go(`/people/${idOf(esha)}`)).text, /1 exchange done[^]*Exchange only[^]*Byomkesh/);
+  await esha.go('/account/exchange', { form: { looking_for: '' } });
+  assert.doesNotMatch((await farid.go(`/people/${idOf(esha)}`)).text, /Exchange only|Byomkesh/);
 });

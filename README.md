@@ -38,6 +38,7 @@ Run only one copy of the program at a time, since the database is a file.
 | `HOST` | Leave empty, unless only this machine should reach the program: `127.0.0.1` |
 | `SMTP_URL` | Your mail account, e.g. `smtps://user:password@smtp.example.com:465` |
 | `MAIL_FROM` | `TakeMyBook <hello@takemybook.in>` |
+| `CONTACT_EMAIL`, `SITE_OWNER` | Optional. Shown to everyone on the privacy page |
 
 Without `SMTP_URL` the site works, but "Forgot password" and new-message emails are off. Keep passwords in the host's settings, never in this repository.
 

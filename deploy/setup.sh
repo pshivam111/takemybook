@@ -69,6 +69,9 @@ BASE_URL=https://$domain
 # In the username and password, write @ as %40.
 #SMTP_URL=smtps://USER:PASSWORD@smtp.example.com:465
 #MAIL_FROM=TakeMyBook <hello@$domain>
+# Shown to everyone on the privacy page.
+#CONTACT_EMAIL=hello@$domain
+#SITE_OWNER=Your name
 EOF
 )
   else

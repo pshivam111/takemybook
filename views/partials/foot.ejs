@@ -4,6 +4,7 @@
     <p><%= t('TakeMyBook does not take payments or deliver books. The two of you agree on that in chat.') %></p>
     <nav aria-label="<%= t('Footer') %>">
       <a href="/safety"><%= t('Stay safe') %></a>
+      <a href="/privacy"><%= t('Privacy') %></a>
       <% if (user && user.is_admin) { %><a href="/admin">Admin</a><% } %>
     </nav>
   </div>

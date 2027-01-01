@@ -69,7 +69,7 @@ const photo = () => sharp({ create: { width: 3000, height: 2000, channels: 3, ba
 
 test('every public page opens, including with an empty shelf', async () => {
   const v = new Visitor();
-  for (const url of ['/', '/books', '/login', '/signup', '/forgot', '/safety', '/robots.txt', '/sitemap.xml', '/static/style.css', '/fonts/mukta/mukta-latin-400-normal.woff2']) {
+  for (const url of ['/', '/books', '/login', '/signup', '/forgot', '/safety', '/privacy', '/robots.txt', '/sitemap.xml', '/static/style.css', '/fonts/mukta/mukta-latin-400-normal.woff2']) {
     assert.equal((await v.go(url)).status, 200, url);
   }
   assert.equal((await v.go('/nope')).status, 404);
@@ -351,7 +351,7 @@ test('pages open in every language, and the choice is kept', async () => {
   const { id } = await v.list({ title: 'Kokoro', price_type: 'either', price: '5' });
   for (const lang of Object.keys(UI_LANGUAGES)) {
     const headers = { 'accept-language': lang };
-    for (const url of ['/', '/books', `/books/${id}`, '/signup', '/login', '/forgot', '/safety', '/nope']) {
+    for (const url of ['/', '/books', `/books/${id}`, '/signup', '/login', '/forgot', '/safety', '/privacy', '/nope']) {
       const { text } = await new Visitor().go(url, { headers });
       assert.match(text, new RegExp(`<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"`), url);
       assert.doesNotMatch(text, /undefined|\[object/, `${lang} ${url}`);
@@ -425,4 +425,22 @@ test('a database from when the site was only for India still works', () => {
   assert.deepEqual(db.prepare('SELECT country, lang FROM users').get(), { country: 'IN', lang: 'en' });
   db.close();
   fs.rmSync(dir, { recursive: true });
+});
+
+test('the privacy page shows a contact only when one is set', async () => {
+  const plain = (await new Visitor().go('/privacy')).text;
+  assert.doesNotMatch(plain, /mailto:|This site is run by/);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tmb-privacy-'));
+  const other = createApp({ dataDir: dir, baseUrl: 'http://localhost', contactEmail: 'privacy@example.com', siteOwner: 'A <b>' });
+  const listening = other.listen(0);
+  await new Promise((done) => { listening.once('listening', done); });
+  const text = await (await fetch(`http://localhost:${listening.address().port}/privacy`)).text();
+  listening.closeAllConnections();
+  listening.close();
+  other.locals.db.close();
+  fs.rmSync(dir, { recursive: true });
+  assert.match(text, /href="mailto:privacy@example\.com">privacy@example\.com</);
+  assert.match(text, /run by A &lt;b&gt;\./);
+  assert.match(plain, /An email company/);
+  assert.doesNotMatch(text, /An email company/, 'only when email is switched on');
 });

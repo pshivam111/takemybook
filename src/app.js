@@ -20,7 +20,7 @@ const LANG_COOKIE = 'tmb_lang';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export function createApp({
-  dataDir, baseUrl, trustProxy = 0, smtpUrl, mailFrom, mailTransport, rateLimits = true,
+  dataDir, baseUrl, trustProxy = 0, smtpUrl, mailFrom, mailTransport, rateLimits = true, contactEmail, siteOwner,
 }) {
   const app = express();
   const db = openDb(dataDir);
@@ -126,13 +126,17 @@ export function createApp({
     const ids = db.prepare(
       "SELECT id FROM books WHERE status = 'available' ORDER BY id DESC LIMIT 40000",
     ).pluck().all();
-    const urls = ['/', '/books', '/safety', ...ids.map((id) => `/books/${id}`)];
+    const urls = ['/', '/books', '/safety', '/privacy', ...ids.map((id) => `/books/${id}`)];
     res.type('application/xml').send(
       `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${
         urls.map((u) => `<url><loc>${ctx.baseUrl}${u}</loc></url>`).join('')}</urlset>`,
     );
   });
   app.get('/safety', (req, res) => res.render('safety', { title: req.t('Stay safe') }));
+  // Keep this page true: change it, and the date, whenever the site stores something new.
+  app.get('/privacy', (req, res) => res.render('privacy', {
+    title: req.t('Privacy'), updated: Date.UTC(2027, 0, 1, 12), mailOn: ctx.mailer.enabled, contactEmail, siteOwner,
+  }));
 
   authRoutes(app, ctx);
   bookRoutes(app, ctx);

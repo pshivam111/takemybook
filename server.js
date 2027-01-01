@@ -10,6 +10,8 @@ const app = createApp({
   trustProxy: Number(process.env.TRUST_PROXY || 0),
   smtpUrl: process.env.SMTP_URL,
   mailFrom: process.env.MAIL_FROM,
+  contactEmail: process.env.CONTACT_EMAIL,
+  siteOwner: process.env.SITE_OWNER,
 });
 
 const server = app.listen(port, process.env.HOST || undefined, (err) => {

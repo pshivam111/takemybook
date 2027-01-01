@@ -34,7 +34,7 @@ a { color: inherit; text-underline-offset: .18em; } a:hover { text-decoration-th
 .section-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; } .section-head > :is(h1, h2) { margin: 0; }
 .muted, .hint { color: var(--soft); } .hint { font-size: .95rem; }
 .pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.prose p { max-width: 62ch; }
+.prose p, .bullets { max-width: 62ch; } .bullets { list-style: disc; padding-inline-start: 22px; margin-bottom: 1.6rem; } .bullets li { margin-bottom: 8px; }
 
 .top { background: var(--ink); color: #fff; }
 .top-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 24px; padding-block: 8px; }

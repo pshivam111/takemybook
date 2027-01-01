@@ -5,7 +5,7 @@ This uses **Amazon Lightsail**, AWS's simple fixed-price servers. You click thro
 ## 1. Create the server
 
 1. Sign up at https://aws.amazon.com (it asks for a card), then open https://lightsail.aws.amazon.com.
-2. Choose **Create instance**. Region: **Mumbai**.
+2. Choose **Create instance**. Region: **Sydney** (this account can only use that one).
 3. Platform: **Linux/Unix**. Choose **OS Only**, then **Ubuntu 24.04 LTS**.
 4. Turn on **automatic snapshots**. This is your daily backup.
 5. Networking: **Dual-stack**, so the server has an IPv4 address.

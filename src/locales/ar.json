@@ -330,7 +330,6 @@
  "Your books and their photos. Anyone can see them. We remove hidden details, such as the location, from photos.": "كتبك وصورها. يمكن لأي شخص رؤيتها. نزيل من الصور المعلومات المخفية، مثل الموقع الجغرافي.",
  "Your chats, offers and requests. They are for the two of you. We look at them only to keep the site working, to handle a report, or when the law requires it.": "محادثاتك وعروضك وطلباتك. هي لكما أنتما الاثنين. لا نطّلع عليها إلا لإبقاء الموقع يعمل أو للنظر في بلاغ أو عندما يتطلب القانون ذلك.",
  "People you block, reports you send and the language you choose. Other people cannot see these.": "من تحظرهم والبلاغات التي ترسلها واللغة التي تختارها. لا يمكن للآخرين رؤيتها.",
- "Your internet (IP) address. The server sees it when you visit and uses it to stop too many attempts. It can also appear in technical error logs.": "عنوانك على الإنترنت (IP). يراه الخادم عند زيارتك ويستخدمه لمنع المحاولات الكثيرة. وقد يظهر أيضًا في سجلات الأخطاء التقنية.",
  "Cookies": "ملفات تعريف الارتباط",
  "We use two: one keeps you logged in for up to 60 days, and one remembers your language for a year. Neither follows you to other sites.": "نستخدم اثنين: أحدهما يبقيك مسجّل الدخول حتى 60 يومًا، والآخر يتذكر لغتك لمدة سنة. لا يتبعك أي منهما إلى مواقع أخرى.",
  "Where it is kept": "أين تُحفظ",
@@ -349,5 +348,5 @@
  "Questions about your data? Write to [{email}].": "لديك أسئلة عن بياناتك؟ اكتب إلى [{email}].",
  "Last updated: {date}": "آخر تحديث: {date}",
  "You must be 18 or older. [How we use your data]": "يجب أن يكون عمرك 18 عامًا أو أكثر. [كيف نستخدم بياناتك]",
- "A count of visitors. Each day your IP address and browser type are turned into a code, with a key that is replaced every day, so the code cannot show who you are or that you came back another day. We keep the counts.": "عدد الزوار. يُحوَّل كل يوم عنوان IP ونوع متصفحك إلى رمز باستخدام مفتاح يُستبدل يوميًا، فلا يمكن للرمز أن يبيّن من أنت أو أنك عدت في يوم آخر. ونحتفظ بالأعداد."
+ "Your IP address, only to keep the site safe and count visits.": "عنوان IP الخاص بك، فقط للحفاظ على أمان الموقع وعدّ الزيارات."
 }

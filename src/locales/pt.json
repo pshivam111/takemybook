@@ -322,7 +322,6 @@
  "Your books and their photos. Anyone can see them. We remove hidden details, such as the location, from photos.": "Seus livros e as fotos deles. Qualquer pessoa pode vê-los. Removemos das fotos as informações ocultas, como o local.",
  "Your chats, offers and requests. They are for the two of you. We look at them only to keep the site working, to handle a report, or when the law requires it.": "Seus chats, ofertas e pedidos. São para vocês dois. Só olhamos para manter o site funcionando, tratar uma denúncia ou quando a lei exige.",
  "People you block, reports you send and the language you choose. Other people cannot see these.": "As pessoas que você bloqueia, as denúncias que envia e o idioma que escolhe. As outras pessoas não podem ver isso.",
- "Your internet (IP) address. The server sees it when you visit and uses it to stop too many attempts. It can also appear in technical error logs.": "Seu endereço de internet (IP). O servidor o vê quando você acessa e o usa para barrar tentativas demais. Ele também pode aparecer em registros técnicos de erros.",
  "Cookies": "Cookies",
  "We use two: one keeps you logged in for up to 60 days, and one remembers your language for a year. Neither follows you to other sites.": "Usamos dois: um mantém você conectado por até 60 dias e outro lembra seu idioma por um ano. Nenhum segue você em outros sites.",
  "Where it is kept": "Onde fica guardado",
@@ -341,5 +340,5 @@
  "Questions about your data? Write to [{email}].": "Dúvidas sobre seus dados? Escreva para [{email}].",
  "Last updated: {date}": "Última atualização: {date}",
  "You must be 18 or older. [How we use your data]": "É preciso ter 18 anos ou mais. [Como usamos seus dados]",
- "A count of visitors. Each day your IP address and browser type are turned into a code, with a key that is replaced every day, so the code cannot show who you are or that you came back another day. We keep the counts.": "Uma contagem de visitas. A cada dia, seu endereço IP e o tipo de navegador são transformados em um código, com uma chave que é substituída todos os dias, então o código não pode mostrar quem você é nem que voltou em outro dia. Guardamos as contagens."
+ "Your IP address, only to keep the site safe and count visits.": "Seu endereço IP, só para manter o site seguro e contar as visitas."
 }

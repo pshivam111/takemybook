@@ -322,7 +322,6 @@
  "Your books and their photos. Anyone can see them. We remove hidden details, such as the location, from photos.": "आपकी किताबें और उनकी फ़ोटो। इन्हें कोई भी देख सकता है। हम फ़ोटो से छिपी जानकारी, जैसे जगह, हटा देते हैं।",
  "Your chats, offers and requests. They are for the two of you. We look at them only to keep the site working, to handle a report, or when the law requires it.": "आपकी चैट, प्रस्ताव और अनुरोध। ये आप दोनों के लिए हैं। हम इन्हें सिर्फ़ साइट चालू रखने, शिकायत देखने या कानून की ज़रूरत होने पर देखते हैं।",
  "People you block, reports you send and the language you choose. Other people cannot see these.": "आप किसे ब्लॉक करते हैं, कौन सी शिकायत भेजते हैं और कौन सी भाषा चुनते हैं। दूसरे लोग इन्हें नहीं देख सकते।",
- "Your internet (IP) address. The server sees it when you visit and uses it to stop too many attempts. It can also appear in technical error logs.": "आपका इंटरनेट (IP) पता। आपके आने पर सर्वर इसे देखता है और बहुत ज़्यादा कोशिशें रोकने के लिए इस्तेमाल करता है। यह तकनीकी गड़बड़ी के रिकॉर्ड में भी आ सकता है।",
  "Cookies": "कुकी",
  "We use two: one keeps you logged in for up to 60 days, and one remembers your language for a year. Neither follows you to other sites.": "हम दो कुकी इस्तेमाल करते हैं: एक आपको 60 दिन तक लॉग इन रखती है, और दूसरी एक साल तक आपकी भाषा याद रखती है। कोई भी दूसरी साइटों पर आपका पीछा नहीं करती।",
  "Where it is kept": "डेटा कहाँ रहता है",
@@ -341,5 +340,5 @@
  "Questions about your data? Write to [{email}].": "आपके डेटा के बारे में सवाल है? [{email}] पर लिखें।",
  "Last updated: {date}": "आखिरी बदलाव: {date}",
  "You must be 18 or older. [How we use your data]": "आपकी उम्र 18 साल या उससे ज़्यादा होनी चाहिए। [हम आपका डेटा कैसे इस्तेमाल करते हैं]",
- "A count of visitors. Each day your IP address and browser type are turned into a code, with a key that is replaced every day, so the code cannot show who you are or that you came back another day. We keep the counts.": "आने वालों की गिनती। हर दिन आपके IP पते और ब्राउज़र के प्रकार से एक कोड बनता है, ऐसी कुंजी से जो रोज़ बदल दी जाती है। इसलिए कोड से यह पता नहीं चलता कि आप कौन हैं या आप किसी और दिन फिर आए। हम यह गिनती रखते हैं।"
+ "Your IP address, only to keep the site safe and count visits.": "आपका IP पता, सिर्फ़ साइट को सुरक्षित रखने और विज़िट गिनने के लिए।"
 }

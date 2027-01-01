@@ -1,4 +1,5 @@
 import { removeBook } from './books.js';
+import { visitStats } from './visits.js';
 
 const PEOPLE_SHOWN = 500;
 
@@ -19,7 +20,7 @@ export function adminRoutes(app, ctx) {
       FROM users u ORDER BY u.id DESC LIMIT ?`).all(PEOPLE_SHOWN);
     const count = (sql) => db.prepare(sql).pluck().get();
     res.render('admin', {
-      title: 'Admin', reports, people,
+      title: 'Admin', reports, people, visits: visitStats(db),
       stats: {
         People: count('SELECT COUNT(*) FROM users'),
         'Books available': count("SELECT COUNT(*) FROM books WHERE status = 'available'"),

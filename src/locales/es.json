@@ -340,5 +340,6 @@
  "This site is run by {name}.": "Este sitio lo gestiona {name}.",
  "Questions about your data? Write to [{email}].": "¿Preguntas sobre tus datos? Escribe a [{email}].",
  "Last updated: {date}": "Última actualización: {date}",
- "You must be 18 or older. [How we use your data]": "Debes tener 18 años o más. [Cómo usamos tus datos]"
+ "You must be 18 or older. [How we use your data]": "Debes tener 18 años o más. [Cómo usamos tus datos]",
+ "A count of visitors. Each day your IP address and browser type are turned into a code, with a key that is replaced every day, so the code cannot show who you are or that you came back another day. We keep the counts.": "Un recuento de visitas. Cada día, tu dirección IP y tu tipo de navegador se convierten en un código con una clave que se sustituye a diario, así que el código no puede mostrar quién eres ni si volviste otro día. Guardamos los recuentos."
 }

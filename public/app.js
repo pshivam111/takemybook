@@ -18,6 +18,34 @@ const showTime = (el) => {
 };
 document.querySelectorAll('time[data-when]').forEach(showTime);
 
+// Counts this visit. See src/visits.js: nobody is followed from one day to the next.
+const countVisit = () => navigator.sendBeacon?.('/visit', new URLSearchParams({ page: window.location.pathname }));
+if (!navigator.webdriver) {
+  if (document.prerendering) document.addEventListener('prerenderingchange', countVisit, { once: true });
+  else countVisit();
+}
+
+// Graphs on the admin page: the number of the bar under the finger or mouse.
+for (const chart of document.querySelectorAll('[data-chart]')) {
+  const note = chart.querySelector('[data-chart-note]');
+  const first = note.textContent;
+  const plot = chart.querySelector('svg');
+  const show = (e) => {
+    const bar = e.target.closest('[data-say]');
+    if (!bar) return;
+    chart.querySelector('.on')?.classList.remove('on');
+    bar.classList.add('on');
+    note.textContent = bar.dataset.say;
+  };
+  plot.addEventListener('pointerover', show);
+  plot.addEventListener('pointerdown', show);
+  plot.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    chart.querySelector('.on')?.classList.remove('on');
+    note.textContent = first;
+  });
+}
+
 // Phones can share to any app. Elsewhere the link opens WhatsApp.
 if (navigator.share) {
   for (const link of document.querySelectorAll('[data-share]')) {

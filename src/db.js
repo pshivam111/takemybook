@@ -84,6 +84,23 @@ CREATE TABLE IF NOT EXISTS reports (
   created_at INTEGER NOT NULL,
   resolved INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS visits (               -- one row per visitor per day
+  day TEXT NOT NULL,
+  code TEXT NOT NULL,
+  pages INTEGER NOT NULL,
+  PRIMARY KEY (day, code)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS page_visits (
+  day TEXT NOT NULL,
+  page TEXT NOT NULL,
+  opened INTEGER NOT NULL,
+  PRIMARY KEY (day, page)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS visit_key (            -- only ever today's key
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  day TEXT NOT NULL,
+  key TEXT NOT NULL
+);
 `;
 
 // Columns added after the site went live. Existing databases get them on the next start.
@@ -120,6 +137,7 @@ export function openDb(dataDir) {
   const db = new Database(path.join(dataDir, 'takemybook.db'));
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
+  db.pragma('secure_delete = ON'); // what is deleted is also wiped from the file
   db.function('fold', { deterministic: true }, fold);
   db.exec(SCHEMA);
   addColumns(db);

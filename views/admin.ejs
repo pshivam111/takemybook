@@ -1,6 +1,19 @@
 <%- include('partials/head') %>
 <div class="wrap narrow section"><h1>Admin</h1>
 <dl class="facts"><% for (const [k, v] of Object.entries(stats)) { %><div><dt><%= k %></dt><dd><%= v %></dd></div><% } %></dl>
+<h2>Visitors</h2>
+<% if (!visits.since) { %><p>No visitors counted yet. Your own visits are left out while you are logged in as admin.</p><% } else { %>
+<table class="numbers"><thead><tr><th></th><th>Visitors</th><th>Pages opened</th></tr></thead><tbody>
+  <% for (const row of visits.totals) { %><tr><th><%= row.name %></th><td><%= number(row.visitors) %></td><td><%= number(row.pages) %></td></tr><% } %></tbody></table>
+<%- include('partials/chart', { chart: visits.visitors, name: 'Visitors since the counter started', heading: 'Visitors', unit: 'visitor', extra: 'page' }) %>
+<p class="muted">Counted since <%= visits.since %>. Someone who comes on two days counts twice. Your own visits are left out while you are logged in as admin.</p>
+<h2>Most opened pages, last 30 days</h2>
+<% if (!visits.pages.length) { %><p>Nothing yet.</p><% } else { %><table class="numbers"><thead><tr><th>Page</th><th>Opened</th></tr></thead><tbody>
+  <% for (const p of visits.pages) { %><tr><th dir="auto"><% if (p.link) { %><a href="<%= p.link %>"><%= p.name %></a><% } else { %><%= p.name %><% } %></th><td><%= number(p.opened) %></td></tr><% } %></tbody></table><% } %>
+<% } %>
+<h2>New members since the site began</h2>
+<%- include('partials/chart', { chart: visits.signUps, name: 'New members since the site began', heading: 'New members', unit: 'new member', extra: null }) %>
+<p class="muted">People who deleted their account are not in this graph.</p>
 <h2>Open reports</h2>
 <% if (!reports.length) { %><p>Nothing to look at.</p><% } %>
 <ul class="rows"><% for (const r of reports) { %><li class="row"><div class="row-main">

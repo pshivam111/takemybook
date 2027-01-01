@@ -8,6 +8,7 @@ import { createApp } from '../src/app.js';
 import { openDb } from '../src/db.js';
 import { amount, safeNext } from '../src/forms.js';
 import { getLocale, preferredLanguage, UI_LANGUAGES } from '../src/i18n.js';
+import { bars, visitStats } from '../src/visits.js';
 import { siteTexts } from './texts.js';
 
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tmb-'));
@@ -443,4 +444,50 @@ test('the privacy page shows a contact only when one is set', async () => {
   assert.match(text, /run by A &lt;b&gt;\./);
   assert.match(plain, /An email company/);
   assert.doesNotMatch(text, /An email company/, 'only when email is switched on');
+});
+
+test('visitors are counted once a day, without admins or bots, and the counts stay', async () => {
+  const { db } = app.locals;
+  const before = visitStats(db).totals[0];
+  assert.deepEqual(before, { name: 'Today', visitors: 0, pages: 0 });
+  const visit = (v, page, agent) => v.go('/visit', { form: { page }, headers: { 'user-agent': agent } });
+  const [a, b] = [new Visitor(), new Visitor()];
+  const seller = await Visitor.join('Counted');
+  const { id } = await seller.list({ title: 'Counted book' });
+  assert.equal((await visit(a, '/', 'Phone A')).status, 204);
+  await visit(a, `/books/${id}`, 'Phone A');
+  await visit(b, '/reset/secret-token', 'Phone B');
+  await visit(b, '/', 'Googlebot/2.1');
+  const boss = await Visitor.join('Counter');
+  db.prepare('UPDATE users SET is_admin = 1 WHERE email = ?').run(boss.email);
+  await visit(boss, '/', 'Phone C');
+  assert.equal((await new Visitor().go('/visit', { form: { page: '/' }, headers: { origin: 'https://evil.example' } })).status, 403);
+  assert.deepEqual(visitStats(db).totals[0], { name: 'Today', visitors: 2, pages: 3 });
+  const stored = JSON.stringify([db.prepare('SELECT * FROM visits').all(), db.prepare('SELECT * FROM page_visits').all()]);
+  assert.doesNotMatch(stored, /secret-token|Phone|127\.0\.0|::/, 'nothing about the person is stored');
+
+  // The next day the same phone gets another code, and the old count is still there.
+  const key = db.prepare('SELECT key FROM visit_key').pluck().get();
+  db.prepare("UPDATE visit_key SET day = '2020-01-01'").run();
+  db.prepare("UPDATE visits SET day = '2020-01-01'").run();
+  await visit(a, '/', 'Phone A');
+  assert.notEqual(db.prepare('SELECT key FROM visit_key').pluck().get(), key);
+  assert.equal(db.prepare('SELECT COUNT(DISTINCT code) FROM visits').pluck().get(), 3);
+  const { totals, visitors, since } = visitStats(db);
+  assert.equal(since, '1 Jan 2020');
+  assert.deepEqual([totals[0].visitors, totals[3].visitors, totals[3].pages], [1, 3, 4]);
+  assert.equal(visitors.unit, 'month');
+  assert.equal(visitors.bars.reduce((sum, bar) => sum + bar.value, 0), 3);
+  const page = (await boss.go('/admin')).text;
+  assert.match(page, /Counted book/);
+  assert.doesNotMatch(page, /NaN|undefined/);
+});
+
+test('the graph covers every day, week or month from the first to the last', () => {
+  const days = new Map([['2027-01-01', { value: 3 }], ['2027-03-01', { value: 41 }]]);
+  for (const [last, unit, count] of [['2027-01-01', 'day', 1], ['2027-04-02', 'day', 92], ['2027-04-03', 'week', 14], ['2029-01-01', 'month', 25]]) {
+    const chart = bars(days, '2027-01-01', last);
+    assert.deepEqual([chart.unit, chart.bars.length], [unit, count], last);
+    assert.ok(chart.top >= Math.max(...chart.bars.map((b) => b.value)) && Number.isInteger(chart.top / 2));
+  }
 });

@@ -338,5 +338,6 @@
  "This site is run by {name}.": "本网站由 {name} 管理。",
  "Questions about your data? Write to [{email}].": "对您的数据有疑问？请写信至 [{email}]。",
  "Last updated: {date}": "最后更新：{date}",
- "You must be 18 or older. [How we use your data]": "您必须年满 18 岁。[我们如何使用您的数据]"
+ "You must be 18 or older. [How we use your data]": "您必须年满 18 岁。[我们如何使用您的数据]",
+ "A count of visitors. Each day your IP address and browser type are turned into a code, with a key that is replaced every day, so the code cannot show who you are or that you came back another day. We keep the counts.": "访客计数。每天我们会用一个每日更换的密钥，把您的 IP 地址和浏览器类型转换成一个代码，因此该代码无法显示您是谁，也无法显示您在其他日子是否再次来访。我们会保留计数。"
 }

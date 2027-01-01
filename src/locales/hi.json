@@ -340,5 +340,6 @@
  "This site is run by {name}.": "यह साइट {name} चलाते हैं।",
  "Questions about your data? Write to [{email}].": "आपके डेटा के बारे में सवाल है? [{email}] पर लिखें।",
  "Last updated: {date}": "आखिरी बदलाव: {date}",
- "You must be 18 or older. [How we use your data]": "आपकी उम्र 18 साल या उससे ज़्यादा होनी चाहिए। [हम आपका डेटा कैसे इस्तेमाल करते हैं]"
+ "You must be 18 or older. [How we use your data]": "आपकी उम्र 18 साल या उससे ज़्यादा होनी चाहिए। [हम आपका डेटा कैसे इस्तेमाल करते हैं]",
+ "A count of visitors. Each day your IP address and browser type are turned into a code, with a key that is replaced every day, so the code cannot show who you are or that you came back another day. We keep the counts.": "आने वालों की गिनती। हर दिन आपके IP पते और ब्राउज़र के प्रकार से एक कोड बनता है, ऐसी कुंजी से जो रोज़ बदल दी जाती है। इसलिए कोड से यह पता नहीं चलता कि आप कौन हैं या आप किसी और दिन फिर आए। हम यह गिनती रखते हैं।"
 }

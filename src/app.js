@@ -15,6 +15,7 @@ import { adminRoutes } from './admin.js';
 import * as format from './format.js';
 import { getLocale, preferredLanguage, UI_LANGUAGES } from './i18n.js';
 import { safeNext } from './forms.js';
+import { visitRoutes } from './visits.js';
 
 const LANG_COOKIE = 'tmb_lang';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -138,6 +139,7 @@ export function createApp({
     title: req.t('Privacy'), updated: Date.UTC(2027, 0, 1, 12), mailOn: ctx.mailer.enabled, contactEmail, siteOwner,
   }));
 
+  visitRoutes(app, ctx);
   authRoutes(app, ctx);
   bookRoutes(app, ctx);
   chatRoutes(app, ctx);

@@ -60,3 +60,9 @@ lists what is missing. To add a language, add it to `UI_LANGUAGES` in `src/i18n.
 
 Countries and their currencies are in `src/places.js`. Prices are whole amounts in the currency the owner chose, and are
 never converted.
+
+## Counting visitors
+
+The admin page shows visitors since the counter was added (`src/visits.js`). Each day a visitor's IP address and browser
+are turned into a code with a key that is replaced every day, so nobody can be followed between days. Counts are never
+deleted. Days start at midnight in India. Admins and known bots are left out.

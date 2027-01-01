@@ -1,0 +1,17 @@
+<%# One series, so the heading names it. The bars stretch to the width; the words around them do not. %>
+<% const n = chart.bars.length, wide = Math.min(.8, n / 29), plural = (count, word) => `${number(count)} ${word}${count === 1 ? '' : 's'}`; %>
+<% const say = (b) => `${b.name}: ${plural(b.value, unit)}${extra ? `, ${plural(b.extra, extra)}` : ''}`; %>
+<figure class="chart" data-chart>
+  <figcaption class="muted" data-chart-note>One bar per <%= chart.unit %>. Touch a bar to see its number.</figcaption>
+  <div class="chart-plot">
+    <div class="chart-scale" aria-hidden="true"><span><%= number(chart.top) %></span><span><%= number(chart.top / 2) %></span><span>0</span></div>
+    <svg viewBox="0 0 <%= n %> 100" preserveAspectRatio="none" role="img" aria-label="<%= name %>. The numbers are in the table below.">
+      <% for (const y of [0, 50, 100]) { %><line x1="0" x2="<%= n %>" y1="<%= y %>" y2="<%= y %>"/><% } %>
+      <% chart.bars.forEach((b, i) => { const h = b.value / chart.top * 100; %><g data-say="<%= say(b) %>"><rect class="hit" x="<%= i %>" y="0" width="1" height="100"/><rect class="bar" x="<%= (i + (1 - wide) / 2).toFixed(4) %>" y="<%= (100 - h).toFixed(3) %>" width="<%= wide.toFixed(4) %>" height="<%= h.toFixed(3) %>"/></g><% }); %>
+    </svg>
+    <div class="chart-dates" aria-hidden="true"><span><%= chart.bars[0].short %></span><% if (n > 1) { %><span><%= chart.bars[n - 1].short %></span><% } %></div>
+  </div>
+  <details><summary>See the numbers</summary><div class="chart-table"><table><thead><tr><th><%= { day: 'Day', week: 'Week', month: 'Month' }[chart.unit] %></th><th><%= heading %></th><% if (extra) { %><th>Pages opened</th><% } %></tr></thead><tbody>
+    <% for (const b of [...chart.bars].reverse()) { %><tr><td><%= b.name %></td><td><%= number(b.value) %></td><% if (extra) { %><td><%= number(b.extra) %></td><% } %></tr><% } %>
+  </tbody></table></div></details>
+</figure>

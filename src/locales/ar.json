@@ -348,5 +348,6 @@
  "This site is run by {name}.": "يدير هذا الموقع {name}.",
  "Questions about your data? Write to [{email}].": "لديك أسئلة عن بياناتك؟ اكتب إلى [{email}].",
  "Last updated: {date}": "آخر تحديث: {date}",
- "You must be 18 or older. [How we use your data]": "يجب أن يكون عمرك 18 عامًا أو أكثر. [كيف نستخدم بياناتك]"
+ "You must be 18 or older. [How we use your data]": "يجب أن يكون عمرك 18 عامًا أو أكثر. [كيف نستخدم بياناتك]",
+ "A count of visitors. Each day your IP address and browser type are turned into a code, with a key that is replaced every day, so the code cannot show who you are or that you came back another day. We keep the counts.": "عدد الزوار. يُحوَّل كل يوم عنوان IP ونوع متصفحك إلى رمز باستخدام مفتاح يُستبدل يوميًا، فلا يمكن للرمز أن يبيّن من أنت أو أنك عدت في يوم آخر. ونحتفظ بالأعداد."
 }

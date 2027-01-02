@@ -46,6 +46,8 @@ manual snapshot in Lightsail first. Other commands: `sudo takemybook restart | l
   visitor IDs. MAC addresses cannot be seen by a website.
 - **Exchange only** is a switch on the Account page, not another type of account. It blocks money offers for that
   person's exchange-only books, and never changes books already listed unless they press the button for it.
+- **Help is a chat with the admin** (`/help`, `src/help.js`), not email, by the owner's choice. People who cannot log in can
+  write too, and the admin can let them choose a new password there. Never for an admin's account.
 - **Emails are private**: shown only to an admin and the person themselves.
 - **Deleted books** keep their row so that chats still make sense; their photos are deleted. Deleting an account deletes
   everything of that person.
@@ -72,9 +74,10 @@ no inline scripts or styles: use `public/app.js` and `public/style.css`.
    French, logged in and out. `npm run demo-data` fills an empty local database (log in as `asha@example.com`,
    `demo-password`). The site limits logins to 20 in 15 minutes, also in tests by browser.
 
-## Open points (1 January 2027)
+## Open points (2 January 2027)
 
-- Email sending (`SMTP_URL`) was not known to be set up. Without it, "Forgot password" does not work.
+- Email sending (`SMTP_URL`) is off on the live site (checked on 2 January 2027). Forgotten passwords go through the help
+  chat, but owners get no notice of a new request until they open the site.
 - The translations were written by Claude and have not been read by native speakers.
 - The privacy page has not been read by a lawyer.
 - Ideas, not decided: matching ("they have what you want, and want what you have") once there are a few hundred books;

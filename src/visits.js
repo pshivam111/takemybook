@@ -10,7 +10,7 @@ const BOTS = /bot|crawl|spider|slurp|preview|scan|monitor|headless|lighthouse|py
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PAGES = {
   '/': 'Home page', '/books': 'Find a book', '/books/new': 'Give a book', '/exchange': 'People who exchange', '/signup': 'Create account', '/login': 'Log in',
-  '/safety': 'Stay safe', '/privacy': 'Privacy', '/my-books': 'My books', '/chats': 'Chats', '/account': 'Account',
+  '/safety': 'Stay safe', '/privacy': 'Privacy', '/my-books': 'My books', '/chats': 'Chats', '/account': 'Account', '/help': 'Write to the admin',
 };
 
 const calendar = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE });

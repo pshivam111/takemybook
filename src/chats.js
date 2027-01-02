@@ -1,6 +1,7 @@
 import { MAX_PRICE } from './constants.js';
 import { needLogin } from './auth.js';
 import { amount, block, limiter } from './forms.js';
+import { hasHelp, helpUnread } from './help.js';
 import { getLocale } from './i18n.js';
 import {
   addStatus, agreeSwap, booksToOffer, endSwap, finishSwap, noMoney, swapIsOn,
@@ -142,14 +143,14 @@ export function chatRoutes(app, ctx) {
         if (c.sender_id === req.user.id) c.last = t('You: {text}', { text: c.last });
       }
     }
-    res.render('chats', { title: t('Chats'), chats });
+    res.render('chats', { title: t('Chats'), chats, help: hasHelp(db, req.user), helpNew: helpUnread(db, req.user) });
   });
 
   app.get('/chats/:id', needLogin, loadChat, (req, res) => {
     const { chat } = req;
     const messages = db.prepare(`SELECT * FROM (${MESSAGE} WHERE m.chat_id = ? ORDER BY m.id DESC LIMIT 500) ORDER BY id`).all(chat.id);
     markRead(chat, messages);
-    res.locals.unread = unreadCount(db, req.user.id);
+    res.locals.unread = ctx.unread(req.user);
     res.render('chat', {
       title: `${chat.otherName}, ${chat.title}`, chat, messages: messages.map(forClient(req.user.id, chat, req.locale)),
       swapOn: swapIsOn(chat), noMoney: noMoney(chat), swapBooks: booksToOffer(db, chat.taker_id),

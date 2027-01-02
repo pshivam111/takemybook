@@ -84,6 +84,25 @@ CREATE TABLE IF NOT EXISTS reports (
   created_at INTEGER NOT NULL,
   resolved INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS help_threads (         -- chats with the admin
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER UNIQUE REFERENCES users(id) ON DELETE CASCADE, -- NULL when they were not logged in
+  token_hash TEXT UNIQUE,                         -- then this cookie shows them the chat
+  email TEXT NOT NULL DEFAULT '',                 -- as they typed it, not checked
+  created_at INTEGER NOT NULL,
+  admin_read INTEGER NOT NULL DEFAULT 0,
+  asker_read INTEGER NOT NULL DEFAULT 0,
+  reset_until INTEGER NOT NULL DEFAULT 0          -- they may choose a new password until then
+);
+CREATE TABLE IF NOT EXISTS help_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  thread_id INTEGER NOT NULL REFERENCES help_threads(id) ON DELETE CASCADE,
+  from_admin INTEGER NOT NULL,
+  kind TEXT NOT NULL,                             -- text | reset
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS help_messages_thread ON help_messages(thread_id, id);
 CREATE TABLE IF NOT EXISTS visits (               -- one row per visitor per day
   day TEXT NOT NULL,
   code TEXT NOT NULL,

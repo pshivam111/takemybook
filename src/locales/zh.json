@@ -218,7 +218,6 @@
  "No chats yet": "还没有聊天",
  "When you ask for a book, or someone asks for yours, the conversation is here.": "当您索取一本书，或有人索取您的书时，对话会显示在这里。",
  "New": "新",
- "Password reset by email is not switched on yet. Please contact the person who runs this site.": "通过邮件重设密码的功能尚未开启。请联系本网站的管理者。",
  "If that email has an account, a link to choose a new password is on its way. Check the spam folder too.": "如果这个邮箱有账号，设置新密码的链接正在发送。也请查看垃圾邮件文件夹。",
  "Email": "邮箱",
  "Email me a link": "把链接发给我",
@@ -361,5 +360,18 @@
  "Your name, city, country and the books you are looking for. Anyone can see them once you list a book, and so can the people you chat with.": "您的名字、城市、国家或地区，以及您想找的书。您登记图书后，任何人都可以看到；与您聊天的人也可以看到。",
  "{n} exchanges done": {
   "other": "已完成 {n} 次交换"
- }
+ },
+ "You can now choose a new password. The button works for one hour.": "您现在可以设置新密码。按钮一小时内有效。",
+ "Write to the admin": "联系管理员",
+ "Admin": "管理员",
+ "Your messages to the admin": "您给管理员的消息",
+ "Write to the admin with the email of your account, and you will get help to log in again.": "请联系管理员并写上您的账号邮箱，管理员会帮您重新登录。",
+ "Cannot open that email? [Write to the admin]": "打不开那个邮箱？[联系管理员]",
+ "Ask anything about the site. The admin will answer here.": "有关网站的任何问题都可以问。管理员会在这里回复。",
+ "Email of your account": "您的账号邮箱",
+ "only if you cannot log in": "仅在无法登录时填写",
+ "Come back to this page in the same browser to see the answer.": "请用同一浏览器回到本页查看回复。",
+ "What you write to the admin. Only you and the admin can see it.": "您写给管理员的内容。只有您和管理员可以看到。",
+ "If you write to the admin without logging in, a third one lets you see the answer for 90 days.": "如果您未登录就联系管理员，第三个 Cookie 可让您在 90 天内查看回复。",
+ "Questions about your data? [Write to the admin]": "对您的数据有疑问？[联系管理员]"
 }

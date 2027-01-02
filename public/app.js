@@ -152,7 +152,7 @@ if (photoInput) {
 
 const list = document.querySelector('[data-chat]');
 if (list) {
-  const url = `/chats/${list.dataset.chat}/messages`;
+  const url = list.dataset.url || `/chats/${list.dataset.chat}/messages`;
   const headers = { accept: 'application/json' };
   const errorBox = document.querySelector('[data-send-error]');
   let last = Number(list.lastElementChild?.dataset.id || 0);

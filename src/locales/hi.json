@@ -218,7 +218,6 @@
  "No chats yet": "अभी कोई चैट नहीं",
  "When you ask for a book, or someone asks for yours, the conversation is here.": "जब आप कोई किताब माँगेंगे, या कोई आपकी किताब माँगेगा, तो बातचीत यहाँ दिखेगी।",
  "New": "नया",
- "Password reset by email is not switched on yet. Please contact the person who runs this site.": "ईमेल से पासवर्ड बदलना अभी चालू नहीं है। कृपया साइट चलाने वाले से संपर्क करें।",
  "If that email has an account, a link to choose a new password is on its way. Check the spam folder too.": "अगर इस ईमेल से अकाउंट है, तो नया पासवर्ड चुनने का लिंक भेज दिया गया है। स्पैम फ़ोल्डर भी देखें।",
  "Email": "ईमेल",
  "Email me a link": "मुझे लिंक ईमेल करें",
@@ -364,5 +363,18 @@
  "{n} exchanges done": {
   "one": "{n} अदला-बदली पूरी",
   "other": "{n} अदला-बदली पूरी"
- }
+ },
+ "You can now choose a new password. The button works for one hour.": "अब आप नया पासवर्ड चुन सकते हैं। बटन एक घंटे तक काम करेगा।",
+ "Write to the admin": "एडमिन को लिखें",
+ "Admin": "एडमिन",
+ "Your messages to the admin": "एडमिन को आपके संदेश",
+ "Write to the admin with the email of your account, and you will get help to log in again.": "अपने अकाउंट के ईमेल के साथ एडमिन को लिखें, वे आपको फिर से लॉग इन करने में मदद करेंगे।",
+ "Cannot open that email? [Write to the admin]": "वह ईमेल नहीं खोल सकते? [एडमिन को लिखें]",
+ "Ask anything about the site. The admin will answer here.": "साइट के बारे में कुछ भी पूछें। एडमिन यहीं जवाब देंगे।",
+ "Email of your account": "आपके अकाउंट का ईमेल",
+ "only if you cannot log in": "सिर्फ़ अगर आप लॉग इन नहीं कर पा रहे",
+ "Come back to this page in the same browser to see the answer.": "जवाब देखने के लिए इसी ब्राउज़र में इस पेज पर वापस आएँ।",
+ "What you write to the admin. Only you and the admin can see it.": "आप एडमिन को जो लिखते हैं। इसे सिर्फ़ आप और एडमिन देख सकते हैं।",
+ "If you write to the admin without logging in, a third one lets you see the answer for 90 days.": "अगर आप बिना लॉग इन किए एडमिन को लिखते हैं, तो तीसरी कुकी से आप 90 दिन तक जवाब देख सकते हैं।",
+ "Questions about your data? [Write to the admin]": "आपके डेटा के बारे में सवाल है? [एडमिन को लिखें]"
 }

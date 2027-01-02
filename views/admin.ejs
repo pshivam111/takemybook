@@ -1,7 +1,13 @@
 <%- include('partials/head') %>
 <div class="wrap narrow section"><h1>Admin</h1>
 <dl class="facts"><% for (const [k, v] of Object.entries(stats)) { %><div><dt><%= k %></dt><dd><%= v %></dd></div><% } %></dl>
-<h2>Visitors</h2>
+<h2 id="help">Help chats</h2>
+<% if (!help.length) { %><p>Nobody has written to you yet.</p><% } %>
+<ul class="rows"><% for (const h of help) { %><li><a class="row<%= h.unread ? ' unread' : '' %>" href="/admin/help/<%= h.id %>"><span class="row-main">
+  <span class="row-title"><%= h.name || h.email || 'Someone who is not logged in' %><% if (h.unread) { %> <span class="count">New</span><% } %></span>
+  <span class="row-last" dir="auto"><%= h.from_admin ? 'You: ' : '' %><%= h.kind === 'reset' ? 'New password allowed' : h.body %></span></span>
+  <span class="row-time"><%- when(h.created_at, 'time') %></span></a></li><% } %></ul>
+<h2 class="people-head">Visitors</h2>
 <% if (!visits.since) { %><p>No visitors counted yet. Your own visits are left out while you are logged in as admin.</p><% } else { %>
 <table class="numbers"><thead><tr><th></th><th>Visitors</th><th>Pages opened</th></tr></thead><tbody>
   <% for (const row of visits.totals) { %><tr><th><%= row.name %></th><td><%= number(row.visitors) %></td><td><%= number(row.pages) %></td></tr><% } %></tbody></table>

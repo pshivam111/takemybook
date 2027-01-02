@@ -218,7 +218,6 @@
  "No chats yet": "Pas encore de discussion",
  "When you ask for a book, or someone asks for yours, the conversation is here.": "Quand vous demandez un livre, ou que quelqu’un demande le vôtre, la conversation apparaît ici.",
  "New": "Nouveau",
- "Password reset by email is not switched on yet. Please contact the person who runs this site.": "Le changement de mot de passe par e-mail n’est pas encore activé. Contactez la personne qui gère ce site.",
  "If that email has an account, a link to choose a new password is on its way. Check the spam folder too.": "Si cet e-mail a un compte, un lien pour choisir un nouveau mot de passe est en route. Regardez aussi dans les indésirables.",
  "Email": "E-mail",
  "Email me a link": "M’envoyer un lien",
@@ -364,5 +363,18 @@
  "{n} exchanges done": {
   "one": "{n} échange fait",
   "other": "{n} échanges faits"
- }
+ },
+ "You can now choose a new password. The button works for one hour.": "Vous pouvez maintenant choisir un nouveau mot de passe. Le bouton fonctionne pendant une heure.",
+ "Write to the admin": "Écrire à l’administrateur",
+ "Admin": "Administrateur",
+ "Your messages to the admin": "Vos messages à l’administrateur",
+ "Write to the admin with the email of your account, and you will get help to log in again.": "Écrivez à l’administrateur avec l’e-mail de votre compte, il vous aidera à vous reconnecter.",
+ "Cannot open that email? [Write to the admin]": "Vous ne pouvez pas ouvrir cet e-mail ? [Écrivez à l’administrateur]",
+ "Ask anything about the site. The admin will answer here.": "Posez vos questions sur le site. L’administrateur vous répondra ici.",
+ "Email of your account": "E-mail de votre compte",
+ "only if you cannot log in": "seulement si vous ne pouvez pas vous connecter",
+ "Come back to this page in the same browser to see the answer.": "Revenez sur cette page avec le même navigateur pour voir la réponse.",
+ "What you write to the admin. Only you and the admin can see it.": "Ce que vous écrivez à l’administrateur. Seuls vous et l’administrateur pouvez le voir.",
+ "If you write to the admin without logging in, a third one lets you see the answer for 90 days.": "Si vous écrivez à l’administrateur sans vous connecter, un troisième vous permet de voir la réponse pendant 90 jours.",
+ "Questions about your data? [Write to the admin]": "Des questions sur vos données ? [Écrivez à l’administrateur]"
 }

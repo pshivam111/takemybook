@@ -10,16 +10,18 @@
   <li><%= t('Your password. It is stored scrambled, so nobody can read it, not even us.') %></li>
   <li><%= t('Your books and their photos. Anyone can see them. We remove hidden details, such as the location, from photos.') %></li>
   <li><%= t('Your chats, offers and requests. They are for the two of you. We look at them only to keep the site working, to handle a report, or when the law requires it.') %></li>
+  <li><%= t('What you write to the admin. Only you and the admin can see it.') %></li>
   <li><%= t('People you block, reports you send and the language you choose. Other people cannot see these.') %></li>
   <li><%= t('Your IP address, only to keep the site safe and count visits.') %></li>
 </ul>
-<h2><%= t('Cookies') %></h2><p><%= t('We use two: one keeps you logged in for up to 60 days, and one remembers your language for a year. Neither follows you to other sites.') %></p>
+<h2><%= t('Cookies') %></h2><p><%= t('We use two: one keeps you logged in for up to 60 days, and one remembers your language for a year. Neither follows you to other sites.') %> <%= t('If you write to the admin without logging in, a third one lets you see the answer for 90 days.') %></p>
 <h2><%= t('Where it is kept') %></h2><p><%= t('The site runs on Amazon Web Services in Sydney, Australia, so your data may be kept outside your own country.') %><% if (mailOn) { %> <%= t('An email company delivers our emails.') %><% } %> <%= t('If you share a book through WhatsApp or another app, that app’s own privacy policy applies.') %></p>
 <h2><%= t('Deleting your data') %></h2><p><%- linked('You can change your details or delete your account on the [Account page]. Deleting your account removes your details, books, photos and chats from the site straight away, also for the people you chatted with.', ['/account']) %></p>
 <p><%= t('If you delete only a book, its photos are removed, but its details stay in our database until you delete your account. Backups can hold deleted data for a while longer.') %></p>
 <h2><%= t('Your rights') %></h2><p><%= t('We use your data to provide the service you signed up for and to keep the site safe. Depending on where you live, you may have the right to get a copy of your data, to have it corrected or deleted, to object to how it is used, or to complain to your data protection authority.') %></p>
 <h2><%= t('Age') %></h2><p><%= t('You must be 18 or older to have an account. Parents can give and ask for books for their children.') %></p>
-<% if (contactEmail || siteOwner) { %><h2><%= t('Contact') %></h2><p><% if (siteOwner) { %><%= t('This site is run by {name}.', { name: siteOwner }) %> <% } %><% if (contactEmail) { %><%- linked('Questions about your data? Write to [{email}].', [`mailto:${contactEmail}`], { email: contactEmail }) %><% } %></p><% } %>
+<h2><%= t('Contact') %></h2><p><%- linked('Questions about your data? [Write to the admin]', ['/help']) %></p>
+<% if (contactEmail || siteOwner) { %><p><% if (siteOwner) { %><%= t('This site is run by {name}.', { name: siteOwner }) %> <% } %><% if (contactEmail) { %><%- linked('Questions about your data? Write to [{email}].', [`mailto:${contactEmail}`], { email: contactEmail }) %><% } %></p><% } %>
 <p class="muted"><%- t('Last updated: {date}', { date: when(updated) }) %></p>
 </div>
 <%- include('partials/foot') %>

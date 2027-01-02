@@ -70,7 +70,7 @@ const photo = () => sharp({ create: { width: 3000, height: 2000, channels: 3, ba
 
 test('every public page opens, including with an empty shelf', async () => {
   const v = new Visitor();
-  for (const url of ['/', '/books', '/login', '/signup', '/forgot', '/safety', '/privacy', '/exchange', '/robots.txt', '/sitemap.xml', '/static/style.css', '/fonts/mukta/mukta-latin-400-normal.woff2']) {
+  for (const url of ['/', '/books', '/login', '/signup', '/forgot', '/safety', '/privacy', '/exchange', '/help', '/robots.txt', '/sitemap.xml', '/static/style.css', '/fonts/mukta/mukta-latin-400-normal.woff2']) {
     assert.equal((await v.go(url)).status, 200, url);
   }
   assert.equal((await v.go('/nope')).status, 404);
@@ -352,7 +352,7 @@ test('pages open in every language, and the choice is kept', async () => {
   const { id } = await v.list({ title: 'Kokoro', price_type: 'either', price: '5' });
   for (const lang of Object.keys(UI_LANGUAGES)) {
     const headers = { 'accept-language': lang };
-    for (const url of ['/', '/books', `/books/${id}`, '/signup', '/login', '/forgot', '/safety', '/privacy', '/exchange?q=a', '/nope']) {
+    for (const url of ['/', '/books', `/books/${id}`, '/signup', '/login', '/forgot', '/safety', '/privacy', '/exchange?q=a', '/help', '/nope']) {
       const { text } = await new Visitor().go(url, { headers });
       assert.match(text, new RegExp(`<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"`), url);
       assert.doesNotMatch(text, /undefined|\[object/, `${lang} ${url}`);
@@ -547,4 +547,64 @@ test('an exchange-only profile: no money offers, a wish list, and a place among 
   assert.match((await farid.go(`/people/${idOf(esha)}`)).text, /1 exchange done[^]*Exchange only[^]*Byomkesh/);
   await esha.go('/account/exchange', { form: { looking_for: '' } });
   assert.doesNotMatch((await farid.go(`/people/${idOf(esha)}`)).text, /Exchange only|Byomkesh/);
+});
+
+test('people can chat with the admin, and get a new password there without email', async () => {
+  const { db } = app.locals;
+  const admin = await Visitor.join('Keeper');
+  db.prepare('UPDATE users SET is_admin = 1 WHERE email = ?').run(admin.email);
+  const owner = await Visitor.join('Lender');
+  const lost = await Visitor.join('Lost');
+  const { id: book } = await owner.list({ title: 'Secret check book' });
+  await lost.go(`/books/${book}/request`, { form: { want: 'asking' } });
+
+  // Without logging in: the cookie is what shows the chat, and only in that browser.
+  const guest = new Visitor();
+  const sent = await guest.go('/help', { form: { email: lost.email, body: 'I forgot my password <b>' } });
+  assert.equal(sent.to, '/help');
+  assert.match(sent.setCookie, /HttpOnly; Secure; SameSite=Lax/);
+  assert.match((await guest.go('/help')).text, /I forgot my password &lt;b&gt;/);
+  assert.doesNotMatch((await new Visitor().go('/help')).text, /I forgot my password/);
+  assert.equal((await guest.go('/help/reset', { form: { x: 1 } })).status, 404, 'not before the admin allows it');
+
+  const thread = (await admin.go('/admin')).text.match(/\/admin\/help\/\d+/)[0];
+  assert.match((await admin.go('/')).text, /class="count">/);
+  const view = (await admin.go(thread)).text;
+  assert.match(view, /Secret check book \(from Lender\)/);
+  for (const v of [guest, lost]) {
+    assert.ok([302, 404].includes((await v.go(thread)).status));
+    assert.equal((await v.go(`${thread}/messages`)).status, 404);
+    assert.equal((await v.go(`${thread}/reset`, { form: { x: 1 } })).status, 404);
+  }
+  await admin.go(`${thread}/messages`, { form: { body: 'Which book did you ask for?' } });
+  const json = JSON.parse((await guest.go('/help/messages?after=0')).text);
+  assert.deepEqual(json.messages.map((m) => m.mine), [true, false]);
+  await guest.go('/help/messages', { form: { body: 'Secret check book' } });
+  await admin.go(`${thread}/reset`, { form: { x: 1 } });
+  assert.match((await guest.go('/help')).text, /action="\/help\/reset"/);
+  const link = (await guest.go('/help/reset', { form: { x: 1 } })).to;
+  assert.match(link, /^\/reset\//);
+  assert.equal((await guest.go('/help/reset', { form: { x: 1 } })).status, 404, 'works once');
+  assert.equal((await new Visitor().go(link, { form: { password: 'a fresh password' } })).to, '/login?reset=1');
+  assert.equal((await new Visitor().go('/login', { form: { email: lost.email, password: 'a fresh password' } })).status, 302);
+
+  // An admin's own password can never be changed this way.
+  const thief = new Visitor();
+  await thief.go('/help', { form: { email: admin.email, body: 'It is me' } });
+  const second = `/admin/help/${db.prepare('SELECT MAX(id) FROM help_threads').pluck().get()}`;
+  await admin.go(`${second}/reset`, { form: { x: 1 } });
+  assert.equal((await thief.go('/help/reset', { form: { x: 1 } })).status, 404);
+  db.prepare('UPDATE help_threads SET reset_until = ?').run(Date.now() + 9e5);
+  assert.equal((await thief.go('/help/reset', { form: { x: 1 } })).status, 404);
+
+  // Logged in: the chat belongs to the account, and the answer shows up as unread.
+  const asker = await Visitor.join('Asker');
+  await asker.go('/help', { form: { body: 'How do I swap?' } });
+  const third = `/admin/help/${db.prepare('SELECT MAX(id) FROM help_threads').pluck().get()}`;
+  await admin.go(`${third}/messages`, { form: { body: 'Open a book and offer yours.' } });
+  assert.match((await asker.go('/chats')).text, /href="\/help"[^]*>New</);
+  await asker.go('/help');
+  assert.doesNotMatch((await asker.go('/help')).text, /class="count"/);
+  await admin.go(`${third}/delete`, { form: { x: 1 } });
+  assert.match((await asker.go('/help')).text, /action="\/help"/);
 });

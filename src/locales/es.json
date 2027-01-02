@@ -218,7 +218,6 @@
  "No chats yet": "Aún no hay chats",
  "When you ask for a book, or someone asks for yours, the conversation is here.": "Cuando pidas un libro, o alguien pida uno tuyo, la conversación aparecerá aquí.",
  "New": "Nuevo",
- "Password reset by email is not switched on yet. Please contact the person who runs this site.": "El cambio de contraseña por correo aún no está activado. Contacta con quien gestiona el sitio.",
  "If that email has an account, a link to choose a new password is on its way. Check the spam folder too.": "Si ese correo tiene una cuenta, te llegará un enlace para elegir una contraseña nueva. Mira también en el correo no deseado.",
  "Email": "Correo electrónico",
  "Email me a link": "Enviarme un enlace",
@@ -364,5 +363,18 @@
  "{n} exchanges done": {
   "one": "{n} cambio hecho",
   "other": "{n} cambios hechos"
- }
+ },
+ "You can now choose a new password. The button works for one hour.": "Ya puedes elegir una contraseña nueva. El botón funciona durante una hora.",
+ "Write to the admin": "Escribir al administrador",
+ "Admin": "Administrador",
+ "Your messages to the admin": "Tus mensajes al administrador",
+ "Write to the admin with the email of your account, and you will get help to log in again.": "Escribe al administrador con el correo de tu cuenta y te ayudará a entrar de nuevo.",
+ "Cannot open that email? [Write to the admin]": "¿No puedes abrir ese correo? [Escribe al administrador]",
+ "Ask anything about the site. The admin will answer here.": "Pregunta lo que quieras sobre el sitio. El administrador te responderá aquí.",
+ "Email of your account": "Correo de tu cuenta",
+ "only if you cannot log in": "solo si no puedes iniciar sesión",
+ "Come back to this page in the same browser to see the answer.": "Vuelve a esta página en el mismo navegador para ver la respuesta.",
+ "What you write to the admin. Only you and the admin can see it.": "Lo que escribes al administrador. Solo tú y el administrador podéis verlo.",
+ "If you write to the admin without logging in, a third one lets you see the answer for 90 days.": "Si escribes al administrador sin iniciar sesión, una tercera te permite ver la respuesta durante 90 días.",
+ "Questions about your data? [Write to the admin]": "¿Preguntas sobre tus datos? [Escribe al administrador]"
 }

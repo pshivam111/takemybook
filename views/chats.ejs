@@ -1,8 +1,10 @@
 <%- include('partials/head') %>
 <div class="wrap narrow section">
 <h1><%= t('Chats') %></h1>
-<% if (!chats.length) { %><div class="empty"><h2><%= t('No chats yet') %></h2><p><%= t('When you ask for a book, or someone asks for yours, the conversation is here.') %></p><a class="button" href="/books"><%= t('Find a book') %></a></div><% } %>
+<% if (!chats.length && !help) { %><div class="empty"><h2><%= t('No chats yet') %></h2><p><%= t('When you ask for a book, or someone asks for yours, the conversation is here.') %></p><a class="button" href="/books"><%= t('Find a book') %></a></div><% } %>
 <ul class="rows">
+<% if (help) { %><li><a class="row<%= helpNew ? ' unread' : '' %>" href="/help"><span class="row-main"><span class="row-title"><%= t('Admin') %><% if (helpNew) { %> <span class="count"><%= t('New') %></span><% } %></span>
+  <span class="muted"><%= user.is_admin ? 'Messages from people who need help' : t('Your messages to the admin') %></span></span></a></li><% } %>
 <% for (const c of chats) { %>
   <li><a class="row<%= c.unread ? ' unread' : '' %>" href="/chats/<%= c.id %>"><%- include('partials/cover', { item: { ...c, author: '' } }) %>
     <span class="row-main"><span class="row-title"><%= c.other_name %><% if (c.unread) { %> <span class="count"><%= t('New') %></span><% } %></span>

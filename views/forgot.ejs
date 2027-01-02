@@ -1,7 +1,8 @@
 <%- include('partials/head') %>
 <div class="wrap slim section"><h1><%= t('Forgot password') %></h1>
-<% if (!mailOn) { %><p class="note"><%= t('Password reset by email is not switched on yet. Please contact the person who runs this site.') %></p>
+<% if (!mailOn) { %><p class="note"><%= t('Write to the admin with the email of your account, and you will get help to log in again.') %></p>
+<p><a class="button" href="/help"><%= t('Write to the admin') %></a></p>
 <% } else if (sent) { %><p class="note good"><%= t('If that email has an account, a link to choose a new password is on its way. Check the spam folder too.') %></p>
 <% } else { %><form method="post" action="/forgot"><p class="field"><label for="email"><%= t('Email') %></label><input id="email" name="email" type="email" autocomplete="email" required></p>
-<button class="button"><%= t('Email me a link') %></button></form><% } %></div>
+<button class="button"><%= t('Email me a link') %></button></form><p><%- linked('Cannot open that email? [Write to the admin]', ['/help']) %></p><% } %></div>
 <%- include('partials/foot') %>

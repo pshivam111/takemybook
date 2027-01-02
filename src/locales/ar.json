@@ -218,7 +218,6 @@
  "No chats yet": "لا توجد محادثات بعد",
  "When you ask for a book, or someone asks for yours, the conversation is here.": "عندما تطلب كتابًا، أو يطلب أحد كتابك، تظهر المحادثة هنا.",
  "New": "جديد",
- "Password reset by email is not switched on yet. Please contact the person who runs this site.": "تغيير كلمة المرور بالبريد غير مفعّل بعد. يرجى التواصل مع مدير الموقع.",
  "If that email has an account, a link to choose a new password is on its way. Check the spam folder too.": "إذا كان لهذا البريد حساب، فسيصلك رابط لاختيار كلمة مرور جديدة. تحقق من مجلد الرسائل غير المرغوبة أيضًا.",
  "Email": "البريد الإلكتروني",
  "Email me a link": "أرسل لي رابطًا",
@@ -376,5 +375,18 @@
   "few": "{n} مبادلات تمت",
   "many": "{n} مبادلة تمت",
   "other": "{n} مبادلة تمت"
- }
+ },
+ "You can now choose a new password. The button works for one hour.": "يمكنك الآن اختيار كلمة مرور جديدة. يعمل الزر لمدة ساعة واحدة.",
+ "Write to the admin": "راسل مدير الموقع",
+ "Admin": "مدير الموقع",
+ "Your messages to the admin": "رسائلك إلى مدير الموقع",
+ "Write to the admin with the email of your account, and you will get help to log in again.": "راسل مدير الموقع واكتب بريد حسابك، وسيساعدك على تسجيل الدخول من جديد.",
+ "Cannot open that email? [Write to the admin]": "لا يمكنك فتح ذلك البريد؟ [راسل مدير الموقع]",
+ "Ask anything about the site. The admin will answer here.": "اسأل أي شيء عن الموقع. سيجيبك مدير الموقع هنا.",
+ "Email of your account": "بريد حسابك",
+ "only if you cannot log in": "فقط إذا لم تستطع تسجيل الدخول",
+ "Come back to this page in the same browser to see the answer.": "عد إلى هذه الصفحة في المتصفح نفسه لترى الرد.",
+ "What you write to the admin. Only you and the admin can see it.": "ما تكتبه إلى مدير الموقع. لا يراه إلا أنت ومدير الموقع.",
+ "If you write to the admin without logging in, a third one lets you see the answer for 90 days.": "إذا راسلت مدير الموقع دون تسجيل الدخول، فهناك ملف ثالث يتيح لك رؤية الرد لمدة 90 يومًا.",
+ "Questions about your data? [Write to the admin]": "لديك أسئلة عن بياناتك؟ [راسل مدير الموقع]"
 }

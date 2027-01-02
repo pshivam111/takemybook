@@ -1,0 +1,45 @@
+<%- include('partials/head', { bodyClass: thread ? 'chat-page' : '' }) %>
+<% if (!thread) { %>
+<div class="wrap slim section"><h1><%= t('Write to the admin') %></h1>
+<p><%= t('Ask anything about the site. The admin will answer here.') %></p>
+<form method="post" action="/help" data-once>
+  <% if (!user) { %><p class="field"><label for="email"><%= t('Email of your account') %> <span><%= t('only if you cannot log in') %></span></label><input id="email" name="email" type="email" maxlength="200" autocomplete="email"></p><% } %>
+  <p class="field"><label for="body"><%= t('Message') %></label><textarea dir="auto" id="body" name="body" rows="4" maxlength="2000" required></textarea></p>
+  <% if (!user) { %><p class="hint"><%= t('Come back to this page in the same browser to see the answer.') %></p><% } %>
+  <button class="button"><%= t('Send') %></button></form></div>
+<%- include('partials/foot') %>
+<% } else { %>
+<div class="wrap narrow chat">
+<div class="chat-book"><div class="row-main">
+  <% if (asAdmin) { %>
+  <h1><%= account && thread.user_id ? account.name : thread.email || 'Someone who is not logged in' %></h1>
+  <p class="muted"><a href="/admin#help">All help chats</a></p>
+  <% if (account) { %>
+  <details><summary>Allow a new password</summary>
+    <p><strong><%= account.name %></strong>, <%= account.email %>, <%= account.city %>, joined <%- when(account.created_at) %>.</p>
+    <% if (!thread.user_id) { %><p class="note bad">Anyone can type someone else’s email. First ask something that only the real person knows.
+      <% if (askedFor.length) { %>For example, which books they asked for. The right answers: <%= askedFor.map((b) => `${b.title} (from ${b.name})`).join(', ') %>.<% } else { %>This account has not asked for any book, so there is little to check. Be careful.<% } %></p><% } %>
+    <form method="post" action="/admin/help/<%= thread.id %>/reset" data-confirm="Let this person choose a new password for <%= account.email %>?"><button class="button plain">Allow a new password</button></form></details>
+  <% } else if (thread.email) { %><p class="muted">No account uses this email.</p><% } %>
+  <form class="row-actions" method="post" action="/admin/help/<%= thread.id %>/delete" data-confirm="Delete this chat? This cannot be undone."><button class="link danger">Delete this chat</button></form>
+  <% } else { %>
+  <h1><%= t('Admin') %></h1>
+  <% if (!user) { %><p class="muted"><%= t('Come back to this page in the same browser to see the answer.') %></p><% } %>
+  <% if (canReset) { %><form method="post" action="/help/reset"><button class="button"><%= t('Choose a new password') %></button></form><% } %>
+  <% } %>
+</div></div>
+<ol class="messages" data-chat="help" data-url="<%= url %>/messages" aria-live="polite">
+<% for (const m of messages) { %>
+  <li class="msg <%= m.kind === 'status' ? 'status' : m.mine ? 'mine' : 'theirs' %>" data-id="<%= m.id %>"><span class="pre" dir="auto"><%= m.body %></span><%- when(m.at, 'time') %></li>
+<% } %>
+</ol>
+<div class="composer">
+  <p class="note bad" data-send-error role="alert" hidden></p>
+  <form method="post" action="<%= url %>/messages" data-send>
+    <label class="hidden" for="body"><%= t('Message') %></label>
+    <textarea dir="auto" id="body" name="body" rows="1" maxlength="2000" placeholder="<%= t('Message') %>" required></textarea>
+    <button class="button"><%= t('Send') %></button>
+  </form>
+</div></div>
+</main></body></html>
+<% } %>

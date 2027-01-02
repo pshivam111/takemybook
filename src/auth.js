@@ -14,6 +14,14 @@ const COOKIE = 'tmb_session';
 const sha = (token) => crypto.createHash('sha256').update(token).digest('hex');
 const newToken = () => crypto.randomBytes(32).toString('base64url');
 
+// A new link to choose a password, replacing any older one.
+export function newReset(db, userId) {
+  const token = newToken();
+  db.prepare('DELETE FROM resets WHERE user_id = ? OR expires_at < ?').run(userId, Date.now());
+  db.prepare('INSERT INTO resets VALUES (?, ?, ?)').run(sha(token), userId, Date.now() + RESET_MS);
+  return token;
+}
+
 export async function hashPassword(password) {
   const salt = crypto.randomBytes(16);
   const key = await scrypt(password.normalize('NFKC'), salt, 32, SCRYPT);
@@ -139,9 +147,7 @@ export function authRoutes(app, ctx) {
     const user = db.prepare('SELECT id, name, email, lang FROM users WHERE email = ? AND is_banned = 0')
       .get(line(req.body.email, 200));
     if (user && mailer.enabled) {
-      const token = newToken();
-      db.prepare('DELETE FROM resets WHERE user_id = ? OR expires_at < ?').run(user.id, Date.now());
-      db.prepare('INSERT INTO resets VALUES (?, ?, ?)').run(sha(token), user.id, Date.now() + RESET_MS);
+      const token = newReset(db, user.id);
       const { t } = getLocale(user.lang);
       mailer.send(user.email, t('Reset your TakeMyBook password'), [
         t('Hello {name},', { name: user.name }),

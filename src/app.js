@@ -12,6 +12,7 @@ import { authRoutes, loadUser, readCookie } from './auth.js';
 import { bookRoutes } from './books.js';
 import { exchangeRoutes } from './exchangers.js';
 import { chatRoutes, unreadCount } from './chats.js';
+import { helpRoutes, helpUnread } from './help.js';
 import { adminRoutes } from './admin.js';
 import * as format from './format.js';
 import { getLocale, preferredLanguage, UI_LANGUAGES } from './i18n.js';
@@ -33,6 +34,7 @@ export function createApp({
     secure,
     rateLimits,
     photoDir: path.resolve(dataDir, 'photos'),
+    unread: (user) => unreadCount(db, user.id) + helpUnread(db, user),
     mailer: createMailer({ smtpUrl, mailFrom, transport: mailTransport }),
   };
 
@@ -104,7 +106,7 @@ export function createApp({
   app.use(loadUser(ctx));
   app.use((req, res, next) => {
     if (req.user) {
-      res.locals.unread = unreadCount(db, req.user.id);
+      res.locals.unread = ctx.unread(req.user);
       if (!readCookie(req, LANG_COOKIE)) setLanguage(req, res, req.user.lang);
     }
     next();
@@ -121,7 +123,7 @@ export function createApp({
 
   app.get('/robots.txt', (req, res) => {
     res.type('text/plain').send(
-      `User-agent: *\nDisallow: /chats\nDisallow: /my-books\nDisallow: /admin\nSitemap: ${ctx.baseUrl}/sitemap.xml\n`,
+      `User-agent: *\nDisallow: /chats\nDisallow: /help\nDisallow: /my-books\nDisallow: /admin\nSitemap: ${ctx.baseUrl}/sitemap.xml\n`,
     );
   });
   app.get('/sitemap.xml', (req, res) => {
@@ -137,7 +139,7 @@ export function createApp({
   app.get('/safety', (req, res) => res.render('safety', { title: req.t('Stay safe') }));
   // Keep this page true: change it, and the date, whenever the site stores something new.
   app.get('/privacy', (req, res) => res.render('privacy', {
-    title: req.t('Privacy'), updated: Date.UTC(2027, 0, 1, 12), mailOn: ctx.mailer.enabled, contactEmail, siteOwner,
+    title: req.t('Privacy'), updated: Date.UTC(2027, 0, 2, 12), mailOn: ctx.mailer.enabled, contactEmail, siteOwner,
   }));
 
   visitRoutes(app, ctx);
@@ -145,6 +147,7 @@ export function createApp({
   bookRoutes(app, ctx);
   exchangeRoutes(app, ctx);
   chatRoutes(app, ctx);
+  helpRoutes(app, ctx);
   adminRoutes(app, ctx);
 
   app.use((req, res) => {
